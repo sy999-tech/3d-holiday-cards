@@ -1,0 +1,3249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1a0406">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>2027 丁未新春 · 郭思语送你一盏 3D 粒子宫灯</title>
+  <meta name="description" content="郭思语为你点亮了一盏 2027 丁未羊年 3D 粒子宫灯，轻触「福」字火漆印章，查收你的专属新春祝福。">
+  <style>
+    :root {
+      --bg-deep: #140305;
+      --bg-mid: #28060a;
+      --bg-lacquer: #38080e;
+      --cinnabar: #c92228;
+      --vermilion: #e8382c;
+      --gold-bright: #fff4cf;
+      --gold: #ebc36b;
+      --gold-deep: #b8822a;
+      --jade: #6ee7b7;
+      --text-ivory: #fbf2e1;
+      --text-muted: rgba(248, 232, 206, 0.72);
+      --font-display: "Didot", "Bodoni MT", "Iowan Old Style", "Palatino Linotype", "Georgia", serif;
+      --font-serif-cn: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "PingFang SC", "Hiragino Sans GB", serif;
+      --font-ui: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, #38080e 0%, #1a0406 54%, #140305 100%);
+      color: var(--text-ivory);
+      font-family: var(--font-ui);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #lantern-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      z-index: 1;
+    }
+
+    .sky-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse 72% 42% at 50% 98%, rgba(168, 34, 24, 0.24) 0%, rgba(0, 0, 0, 0) 70%),
+        radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0) 46%, rgba(14, 2, 4, 0.62) 100%);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .gold-foil-text {
+      background: linear-gradient(135deg, #fff8de 0%, #f3d485 36%, #cd9338 66%, #fbe8b2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 14px rgba(235, 195, 107, 0.28));
+    }
+
+    /* Traditional Palace Double-Frame Corners */
+    .corner-mark {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+      border-color: rgba(235, 195, 107, 0.62);
+      border-style: solid;
+      border-width: 0;
+    }
+    .corner-mark::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: rgba(235, 195, 107, 0.42);
+      border-style: solid;
+      border-width: 0;
+    }
+    .corner-tl { top: 12px; left: 12px; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .corner-tl::after { top: 4px; left: 4px; border-top-width: 1px; border-left-width: 1px; }
+    .corner-tr { top: 12px; right: 12px; border-top-width: 1.5px; border-right-width: 1.5px; }
+    .corner-tr::after { top: 4px; right: 4px; border-top-width: 1px; border-right-width: 1px; }
+    .corner-bl { bottom: 12px; left: 12px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+    .corner-bl::after { bottom: 4px; left: 4px; border-bottom-width: 1px; border-left-width: 1px; }
+    .corner-br { bottom: 12px; right: 12px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+    .corner-br::after { bottom: 4px; right: 4px; border-bottom-width: 1px; border-right-width: 1px; }
+
+    .envelope-divider,
+    .card-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px auto;
+      width: min(220px, 76%);
+    }
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(235, 195, 107, 0), rgba(235, 195, 107, 0.72), rgba(235, 195, 107, 0));
+    }
+    .divider-star {
+      font-size: 12px;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    /* ==============================
+       Stage 1: Imperial Red Envelope
+       ============================== */
+    .envelope-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+      background: radial-gradient(circle at 50% 42%, rgba(62, 10, 16, 0.62) 0%, rgba(18, 3, 5, 0.86) 100%);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-stage.is-opening {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .envelope-card {
+      position: relative;
+      width: min(354px, 100%);
+      padding: 38px 26px 32px;
+      text-align: center;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(164, 24, 30, 0.38) 0%, rgba(56, 8, 14, 0) 62%),
+        linear-gradient(162deg, rgba(84, 12, 18, 0.86) 0%, rgba(36, 5, 9, 0.92) 100%);
+      border: 1px solid rgba(235, 195, 107, 0.48);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.64),
+        inset 0 0 0 1px rgba(255, 240, 198, 0.12),
+        inset 0 1px 28px rgba(235, 195, 107, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .envelope-eyebrow {
+      margin: 0 0 8px;
+      font-family: var(--font-serif-cn);
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: rgba(246, 217, 146, 0.9);
+    }
+
+    .envelope-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(22px, 6.2vw, 27px);
+      letter-spacing: 0.11em;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    .envelope-sub-cn {
+      margin: 6px 0 0;
+      font-family: var(--font-serif-cn);
+      font-size: 13px;
+      letter-spacing: 0.28em;
+      color: rgba(248, 224, 174, 0.78);
+    }
+
+    .envelope-to {
+      margin: 16px 0 24px;
+      font-family: var(--font-serif-cn);
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--text-ivory);
+      word-break: break-word;
+    }
+
+    .envelope-to-label {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 21px;
+      color: var(--gold);
+      margin-right: 4px;
+    }
+
+    .envelope-to-name {
+      letter-spacing: 0.06em;
+    }
+
+    .seal-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 116px;
+      height: 116px;
+      margin: 4px auto 18px;
+    }
+
+    .wax-seal-btn {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wax-seal-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .wax-seal-btn:active {
+      transform: scale(0.94);
+    }
+
+    .seal-pulse-ring {
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 1.3px solid rgba(235, 195, 107, 0.62);
+      animation: sealPulse 2.4s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .wax-seal-svg {
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes sealPulse {
+      0% { transform: scale(0.9); opacity: 0.88; }
+      75% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .envelope-hint {
+      margin: 0;
+      font-family: var(--font-serif-cn);
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      color: var(--gold-bright);
+      cursor: pointer;
+    }
+
+    .envelope-sound-tip {
+      margin: 8px 0 0;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: rgba(248, 232, 206, 0.56);
+    }
+
+    /* ==============================
+       Stage 2: Palace Lantern HUD
+       ============================== */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        8px
+        max(16px, env(safe-area-inset-left));
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .hud-top.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hud-crest {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hud-crest-title {
+      font-family: var(--font-serif-cn);
+      font-size: 18px;
+      letter-spacing: 0.14em;
+      line-height: 1.15;
+    }
+
+    .hud-crest-sub {
+      font-family: var(--font-serif-cn);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: rgba(248, 232, 206, 0.72);
+    }
+
+    .icon-circle-btn {
+      pointer-events: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(235, 195, 107, 0.44);
+      background: rgba(54, 9, 14, 0.66);
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-circle-btn:active {
+      transform: scale(0.92);
+    }
+
+    .crest-tip {
+      position: fixed;
+      bottom: max(96px, calc(env(safe-area-inset-bottom) + 84px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      pointer-events: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(58, 9, 15, 0.64);
+      border: 1px solid rgba(235, 195, 107, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .crest-tip.is-visible {
+      opacity: 1;
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -4px); }
+    }
+
+    .hud-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding:
+        8px
+        max(16px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .hud-bottom.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-pill-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(235, 195, 107, 0.62);
+      background: linear-gradient(135deg, rgba(112, 16, 22, 0.82) 0%, rgba(56, 8, 13, 0.88) 100%);
+      color: var(--gold-bright);
+      font-family: var(--font-serif-cn);
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.46),
+        0 0 20px rgba(235, 195, 107, 0.22);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card-pill-btn:hover {
+      border-color: rgba(255, 236, 174, 0.88);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.52),
+        0 0 26px rgba(235, 195, 107, 0.34);
+    }
+
+    .card-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-icon {
+      font-size: 16px;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .interaction-hint {
+      margin: 0;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: rgba(248, 232, 206, 0.62);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    /* ==============================
+       Stage 3: Frosted-Glass Card
+       ============================== */
+    .card-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(18px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+      opacity: 0;
+      transition: opacity 0.42s ease;
+    }
+
+    .card-modal.is-open {
+      opacity: 1;
+    }
+
+    .card-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 2, 4, 0.66);
+    }
+
+    .card-sheet {
+      position: relative;
+      z-index: 1;
+      width: min(372px, 100%);
+      max-height: min(640px, 86dvh);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 26px 22px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(164, 24, 30, 0.28) 0%, rgba(0, 0, 0, 0) 58%),
+        linear-gradient(165deg, rgba(72, 11, 17, 0.86) 0%, rgba(30, 4, 8, 0.92) 100%);
+      border: 1px solid rgba(235, 195, 107, 0.5);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.68),
+        inset 0 0 0 1px rgba(255, 241, 204, 0.1),
+        0 0 42px rgba(235, 195, 107, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-modal.is-open .card-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .card-header {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .card-heading {
+      margin: 0;
+      font-family: var(--font-serif-cn);
+      font-weight: 600;
+      font-size: clamp(22px, 6.2vw, 27px);
+      letter-spacing: 0.18em;
+    }
+
+    .card-body-scroll {
+      flex: 1;
+      min-height: 120px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 10px;
+      cursor: pointer;
+    }
+
+    .card-salutation {
+      margin: 0 0 14px;
+      font-family: var(--font-serif-cn);
+      font-size: 17px;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+    }
+
+    .card-message {
+      font-family: var(--font-serif-cn);
+      font-size: 16px;
+      line-height: 1.92;
+      letter-spacing: 0.05em;
+      color: var(--text-ivory);
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .card-message.is-typing::after {
+      content: "▍";
+      display: inline-block;
+      margin-left: 2px;
+      color: var(--gold);
+      animation: caretBlink 0.75s steps(1) infinite;
+    }
+
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .card-typing-hint {
+      margin: 12px 0 0;
+      font-size: 11px;
+      color: rgba(235, 195, 107, 0.62);
+      letter-spacing: 0.06em;
+    }
+
+    .card-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(235, 195, 107, 0.22);
+    }
+
+    .card-signoff {
+      text-align: right;
+      font-family: var(--font-serif-cn);
+    }
+
+    .card-from {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+    }
+
+    .card-date {
+      margin: 3px 0 0;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .mini-seal-svg {
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    .card-close-btn {
+      flex-shrink: 0;
+      width: 100%;
+      margin-top: 18px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(235, 195, 107, 0.44);
+      background: rgba(235, 195, 107, 0.1);
+      color: var(--gold-bright);
+      font-family: var(--font-serif-cn);
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .card-close-btn:hover {
+      background: rgba(235, 195, 107, 0.18);
+    }
+
+    .card-close-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==============================
+       Hidden Maker Studio (?make=1)
+       ============================== */
+    .maker-toggle-pill {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 60;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(235, 195, 107, 0.62);
+      background: rgba(64, 10, 16, 0.88);
+      color: var(--gold-bright);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+    }
+
+    .maker-drawer {
+      position: fixed;
+      top: max(56px, calc(env(safe-area-inset-top) + 46px));
+      left: max(12px, env(safe-area-inset-left));
+      z-index: 59;
+      width: min(366px, calc(100vw - 24px));
+      max-height: calc(100dvh - max(74px, calc(env(safe-area-inset-top) + 64px)) - env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 18px 20px;
+      border-radius: 16px;
+      background: rgba(42, 6, 11, 0.94);
+      border: 1px solid rgba(235, 195, 107, 0.48);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .maker-title {
+      margin: 0 0 4px;
+      font-family: var(--font-serif-cn);
+      font-size: 17px;
+      color: var(--gold-bright);
+      letter-spacing: 0.06em;
+    }
+
+    .maker-subtitle {
+      margin: 0 0 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .maker-field {
+      margin-bottom: 12px;
+    }
+
+    .maker-label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .maker-input,
+    .maker-textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(235, 195, 107, 0.32);
+      background: rgba(255, 240, 210, 0.06);
+      color: var(--text-ivory);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .maker-input:focus,
+    .maker-textarea:focus {
+      border-color: rgba(235, 195, 107, 0.78);
+    }
+
+    .maker-textarea {
+      min-height: 108px;
+      resize: vertical;
+    }
+
+    .maker-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .maker-cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(235, 195, 107, 0.2);
+    }
+
+    .maker-cat-tab {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .maker-cat-tab:hover {
+      color: var(--text-ivory);
+      background: rgba(235, 195, 107, 0.12);
+    }
+
+    .maker-cat-tab.is-active {
+      background: rgba(235, 195, 107, 0.24);
+      border-color: rgba(235, 195, 107, 0.68);
+      color: var(--gold-bright);
+      font-weight: 500;
+    }
+
+    .maker-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .maker-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(235, 195, 107, 0.34);
+      background: rgba(235, 195, 107, 0.08);
+      color: var(--text-ivory);
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .maker-chip.is-active,
+    .maker-chip:hover {
+      background: rgba(235, 195, 107, 0.24);
+      border-color: rgba(235, 195, 107, 0.72);
+      color: var(--gold-bright);
+    }
+
+    .maker-song-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .maker-song-btn {
+      padding: 8px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(235, 195, 107, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.35;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .maker-song-btn.is-active {
+      border-color: rgba(235, 195, 107, 0.76);
+      background: rgba(235, 195, 107, 0.2);
+      color: var(--gold-bright);
+    }
+
+    .maker-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .maker-btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(249, 219, 138, 0.78);
+      background: linear-gradient(135deg, #d7a13f 0%, #a56e1d 100%);
+      color: #1f0a06;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .maker-btn-secondary {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(235, 195, 107, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--gold-bright);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .maker-output-wrap {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px dashed rgba(235, 195, 107, 0.46);
+      background: rgba(0, 0, 0, 0.36);
+    }
+
+    .maker-output-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--jade);
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      outline: none;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .maker-copy-now-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 214, 134, 0.68);
+      background: rgba(235, 195, 107, 0.22);
+      color: var(--gold-bright);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .maker-copy-now-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: max(92px, calc(env(safe-area-inset-bottom) + 78px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(58, 9, 15, 0.94);
+      border: 1px solid rgba(235, 195, 107, 0.56);
+      color: var(--gold-bright);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.54);
+      pointer-events: none;
+    }
+
+    @media (min-width: 768px) {
+      .envelope-card {
+        width: 392px;
+        padding: 44px 34px 36px;
+      }
+      .card-sheet {
+        width: 420px;
+        padding: 34px 32px 26px;
+      }
+      .hud-crest-title {
+        font-size: 21px;
+      }
+    }
+  </style>
+  <meta name="description" content="郭思语为你点亮 2027 丁未新春 3D 宫廷红灯笼，轻触福字印章拆阅新春祝福 🏮">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2027 丁未新春 · 郭思语送你一盏 3D 宫廷红灯笼">
+  <meta property="og:description" content="为你点亮 2027 丁未羊年 3D 宫廷红灯笼与新春烟花，轻触福字印章拆福拆祝福 🏮">
+  <meta property="og:image" content="https://christmas-siyu.netlify.app/og-spring.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Fullscreen 3D Particle Canvas -->
+    <canvas id="lantern-canvas" aria-label="2027 丁未新春 3D 粒子宫灯"></canvas>
+    <div class="sky-vignette" aria-hidden="true"></div>
+
+    <!-- Stage 1: Imperial Red Envelope Overlay -->
+    <section id="envelope-stage" class="envelope-stage" aria-label="新春烫金红笺开场">
+      <div class="envelope-card">
+        <span class="corner-mark corner-tl" aria-hidden="true"></span>
+        <span class="corner-mark corner-tr" aria-hidden="true"></span>
+        <span class="corner-mark corner-bl" aria-hidden="true"></span>
+        <span class="corner-mark corner-br" aria-hidden="true"></span>
+
+        <p class="envelope-eyebrow">2027 丁未新春 · 恭贺新禧</p>
+        <h1 class="envelope-title gold-foil-text">HAPPY SPRING FESTIVAL</h1>
+        <p class="envelope-sub-cn">金羊迎春 · 宫灯纳福</p>
+
+        <div class="envelope-divider" aria-hidden="true">
+          <span class="divider-line"></span>
+          <span class="divider-star">❖</span>
+          <span class="divider-line"></span>
+        </div>
+
+        <p class="envelope-to">
+          <span class="envelope-to-label">To ·</span>
+          <span id="envelope-recipient" class="envelope-to-name">亲爱的朋友</span>
+        </p>
+
+        <div class="seal-wrap">
+          <span class="seal-pulse-ring" aria-hidden="true"></span>
+          <button id="open-envelope-btn" class="wax-seal-btn" type="button" aria-label="轻触福字火漆印章开启新春贺卡">
+            <svg class="wax-seal-svg" viewBox="0 0 120 120" width="116" height="116" aria-hidden="true">
+              <defs>
+                <radialGradient id="waxOuterGrad" cx="34%" cy="28%" r="72%">
+                  <stop offset="0%" stop-color="#e3362f" />
+                  <stop offset="46%" stop-color="#a5171e" />
+                  <stop offset="84%" stop-color="#690b12" />
+                  <stop offset="100%" stop-color="#45060b" />
+                </radialGradient>
+                <radialGradient id="waxInnerGrad" cx="38%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#bf2226" />
+                  <stop offset="72%" stop-color="#7c1018" />
+                  <stop offset="100%" stop-color="#53080e" />
+                </radialGradient>
+                <linearGradient id="goldStampGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff4cc" />
+                  <stop offset="50%" stop-color="#ebc060" />
+                  <stop offset="100%" stop-color="#b27920" />
+                </linearGradient>
+                <filter id="waxShadow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="0.58" />
+                </filter>
+              </defs>
+              <g filter="url(#waxShadow)">
+                <!-- Organic scalloped crimson wax disc -->
+                <path d="M60 6 C73 4, 84 10, 94 17 C104 24, 113 36, 113 50 C113 62, 117 73, 110 84 C104 95, 93 104, 82 109 C71 114, 59 116, 47 112 C36 109, 24 103, 16 94 C8 85, 6 72, 7 59 C7 46, 10 33, 19 23 C27 14, 38 9, 49 7 C53 6, 56 6, 60 6 Z" fill="url(#waxOuterGrad)" />
+                <!-- Inner embossed medallion -->
+                <circle cx="60" cy="60" r="42" fill="url(#waxInnerGrad)" stroke="url(#goldStampGrad)" stroke-width="1.8" stroke-opacity="0.92" />
+                <!-- Auspicious cloud / bead border -->
+                <circle cx="60" cy="60" r="36" fill="none" stroke="url(#goldStampGrad)" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.78" />
+                <!-- Subtle diamond auspicious frame behind Fu -->
+                <rect x="37" y="37" width="46" height="46" rx="4" transform="rotate(45 60 60)" fill="none" stroke="url(#goldStampGrad)" stroke-width="1.15" stroke-opacity="0.78" />
+                <!-- Cloud accents at N/S/E/W -->
+                <circle cx="60" cy="21" r="2.2" fill="url(#goldStampGrad)" />
+                <circle cx="60" cy="99" r="2.2" fill="url(#goldStampGrad)" />
+                <circle cx="21" cy="60" r="2.2" fill="url(#goldStampGrad)" />
+                <circle cx="99" cy="60" r="2.2" fill="url(#goldStampGrad)" />
+                <!-- Embossed Gold 「福」 Character -->
+                <text x="60" y="73" text-anchor="middle" font-family="'Songti SC','STSong','Noto Serif CJK SC','KaiTi',serif" font-size="40" font-weight="700" fill="url(#goldStampGrad)">福</text>
+              </g>
+            </svg>
+          </button>
+        </div>
+
+        <p class="envelope-hint">轻触「福」字火漆 · 点亮宫灯</p>
+        <p class="envelope-sound-tip">建议开启声音，聆听五声古筝新春旋律</p>
+      </div>
+    </section>
+
+    <!-- Stage 2: Palace Lantern HUD -->
+    <header id="lantern-hud-top" class="hud-top is-hidden">
+      <div class="hud-crest" aria-hidden="true">
+        <span class="hud-crest-title gold-foil-text">恭贺新禧 · 2027</span>
+        <span id="hud-crest-to" class="hud-crest-sub">To · 亲爱的朋友</span>
+      </div>
+
+      <button id="audio-toggle-btn" class="icon-circle-btn" type="button" aria-label="切换背景音乐静音">
+        <svg id="audio-icon-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="audio-icon-off" class="is-hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </header>
+
+    <div id="crest-tip" class="crest-tip is-hidden" aria-hidden="true">
+      <span>✦ 轻触宫灯金顶或下方信笺展读新春贺卡</span>
+    </div>
+
+    <footer id="lantern-hud-bottom" class="hud-bottom is-hidden">
+      <button id="open-card-btn" class="card-pill-btn" type="button">
+        <span class="pill-icon" aria-hidden="true">✉</span>
+        <span>展读新春贺卡</span>
+      </button>
+      <p class="interaction-hint">滑动旋转 · 轻触夜空绽放新春烟花</p>
+    </footer>
+
+    <!-- Stage 3: Frosted-Glass New Year Greeting Card Modal -->
+    <section id="card-modal" class="card-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="card-title-heading">
+      <div class="card-backdrop" id="card-backdrop"></div>
+      <div class="card-sheet" id="card-sheet">
+        <span class="corner-mark corner-tl" aria-hidden="true"></span>
+        <span class="corner-mark corner-tr" aria-hidden="true"></span>
+        <span class="corner-mark corner-bl" aria-hidden="true"></span>
+        <span class="corner-mark corner-br" aria-hidden="true"></span>
+
+        <div class="card-header">
+          <h2 id="card-title-heading" class="card-heading gold-foil-text">恭贺新禧 · 丁未大吉</h2>
+          <div class="card-divider" aria-hidden="true">
+            <span class="divider-line"></span>
+            <span class="divider-star">❖</span>
+            <span class="divider-line"></span>
+          </div>
+        </div>
+
+        <div class="card-body-scroll" id="card-body-tap">
+          <p class="card-salutation">To <span id="card-recipient">亲爱的朋友</span>：</p>
+          <div id="card-message" class="card-message"></div>
+          <p id="card-typing-hint" class="card-typing-hint is-hidden">轻触信笺可立即显示全文</p>
+        </div>
+
+        <div class="card-footer">
+          <div class="card-signoff">
+            <p class="card-from">From <span id="card-sender">郭思语</span></p>
+            <p id="card-date" class="card-date">2027 · 丁未新春</p>
+          </div>
+          <svg class="mini-seal-svg" viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+            <defs>
+              <radialGradient id="miniWaxGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#df332d" />
+                <stop offset="65%" stop-color="#8b121a" />
+                <stop offset="100%" stop-color="#4e080e" />
+              </radialGradient>
+            </defs>
+            <path d="M32 4 C40 3, 47 7, 52 12 C58 18, 61 26, 60 35 C59 44, 54 52, 46 57 C38 61, 26 62, 18 56 C10 51, 5 43, 5 33 C5 23, 9 14, 17 9 C22 5, 27 4, 32 4 Z" fill="url(#miniWaxGrad)" />
+            <circle cx="32" cy="32" r="21" fill="none" stroke="#f0c96e" stroke-width="1.1" stroke-opacity="0.88" />
+            <text x="32" y="40" text-anchor="middle" font-family="'Songti SC','STSong','Noto Serif CJK SC','KaiTi',serif" font-size="22" font-weight="700" fill="#fae09b">福</text>
+          </svg>
+        </div>
+
+        <button id="close-card-btn" class="card-close-btn" type="button">收起信笺 · 继续赏灯</button>
+      </div>
+    </section>
+
+    <!-- Hidden toast notification -->
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+  /* =========================================================================
+     Module 1: CardCodec (URL ?g=v1. & #g=v1. obfuscated codec + 2027 templates)
+     ========================================================================= */
+  (function (global) {
+    'use strict';
+
+    var VERSION_PREFIX = 'v1.';
+    var XOR_KEY = [0x53, 0x50, 0x52, 0x49, 0x4e, 0x47, 0x32, 0x37]; // "SPRING27"
+
+    var SONGS = [
+      { id: 0, label: '喜洋洋 · 春节喜庆五声', shortLabel: '喜庆迎春' },
+      { id: 1, label: '花好月圆夜 · 温柔古风', shortLabel: '花好月圆' }
+    ];
+
+    var DEFAULT_CARD = {
+      t: '亲爱的朋友',
+      m: '岁序更替，华章日新，\n丁未金羊踏春而来。\n\n为你点亮一盏朱红鎏金宫灯，\n愿新的一年灯火长明、喜乐安宁，\n所行皆坦途，所愿皆如期，\n新春大吉，万事胜意！',
+      f: '郭思语',
+      d: '2027 · 丁未新春',
+      s: 0
+    };
+
+    var TEMPLATE_CATEGORIES = [
+      { id: 'family', name: '给亲人' },
+      { id: 'friend', name: '给朋友' },
+      { id: 'classmate', name: '给同学' },
+      { id: 'teacher', name: '给老师' },
+      { id: 'general', name: '通用经典' }
+    ];
+
+    var TEMPLATES = [
+      {
+        id: 'family_reunion',
+        category: 'family',
+        name: '团圆家书',
+        message: '爆竹声中一岁除，春风送暖入屠苏。\n\n谢谢家里一直以来的牵挂与守候，\n无论走得多远，万家灯火里总有一盏为我留着。\n2027 丁未新春，愿家人身体健康、平安顺遂，\n岁岁常欢愉，年年共团圆！'
+      },
+      {
+        id: 'family_elder',
+        category: 'family',
+        name: '父母安康',
+        message: '金羊迎春，福满门庭。\n\n把这盏会发光的红宫灯送给最亲爱的你们，\n愿新的一年少些操劳、多些清欢，\n四季无恙，笑口常开，\n新春快乐，阖家幸福安康！'
+      },
+      {
+        id: 'friend_warm',
+        category: 'friend',
+        name: '挚友新春',
+        message: '华灯初上，新岁启封。\n\n谢谢你过去一年的陪伴与并肩，\n让平凡的日子闪闪发光。\n2027 丁未羊年，愿我们依旧热烈自由，\n有钱有闲，常聚常开心，\n新年快乐，万事顺意！'
+      },
+      {
+        id: 'friend_miss',
+        category: 'friend',
+        name: '久违问候',
+        message: '好久不见，新春安好！\n\n虽然各自忙碌在不同的城市，\n但岁首辞旧迎新之时，还是第一时间想到了你。\n借这盏朱红金辉宫灯寄去我的祝福，\n愿你新岁平安喜乐，期待早日重逢！'
+      },
+      {
+        id: 'friend_fun',
+        category: 'friend',
+        name: '轻松俏皮',
+        message: '叮咚！2027 丁未金羊派送的新春宫灯已送达～\n\n祝你新的一年：\n好运「羊」眉吐气，烦恼统统清零，\n吃好喝好睡得香，钱包鼓鼓不发慌，\n恭贺新禧，暴富暴开心！'
+      },
+      {
+        id: 'classmate_go',
+        category: 'classmate',
+        name: '同窗共进',
+        message: '新春快乐呀，并肩同行的同窗！\n\n过去一年一起赶路、一起欢笑的时光格外珍贵。\n2027 丁未新岁，愿你学业/事业节节高升，\n灵感不断、好运连连，\n在各自的赛道上闪闪发光！'
+      },
+      {
+        id: 'classmate_old',
+        category: 'classmate',
+        name: '老同学拜年',
+        message: '过年好呀，老同学！\n\n转眼又是一年新春，想起当年一起上课畅谈的日子，\n心里依然暖洋洋的。\n祝你丁未羊年步步生花、前程似锦，\n有空一定约着聚一聚！'
+      },
+      {
+        id: 'teacher_thanks',
+        category: 'teacher',
+        name: '感恩师恩',
+        message: '老师您好，祝您 2027 丁未新春大吉！\n\n衷心感谢您一年来的悉心教导与温暖点拨，\n让我在求学与成长之路上收获良多。\n值此新春佳节，敬祝您身体健康、工作顺遂，\n阖家幸福安康，桃李满园芬芳！'
+      },
+      {
+        id: 'teacher_respect',
+        category: 'teacher',
+        name: '岁首敬贺',
+        message: '敬爱的老师：\n\n岁序更新，春回大地。\n谨借一盏星火宫灯，向您致以最诚挚的新春问候，\n感谢您一直以来的关心与栽培。\n恭祝您新岁吉祥、万事胜意、顺遂安康！'
+      },
+      {
+        id: 'general_auspicious',
+        category: 'general',
+        name: '丁未大吉',
+        message: '岁序更替，华章日新，\n丁未金羊踏春而来。\n\n为你点亮一盏朱红鎏金宫灯，\n愿新的一年灯火长明、喜乐安宁，\n所行皆坦途，所愿皆如期，\n新春大吉，万事胜意！'
+      },
+      {
+        id: 'general_short',
+        category: 'general',
+        name: '金羊迎春',
+        message: '恭贺新禧，2027 丁未羊年大吉！\n\n愿新春的烟火点亮一整年的好运，\n祝你和家人平安喜乐、福暖四季、顺遂无忧，\n新的一年万象更新，心想事成！'
+      }
+    ];
+
+    function bytesToBase64Url(bytes) {
+      var binary = '';
+      for (var i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary)
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    }
+
+    function base64UrlToBytes(b64url) {
+      var b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4 !== 0) {
+        b64 += '=';
+      }
+      var binary = atob(b64);
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function xorBytes(bytes) {
+      var out = new Uint8Array(bytes.length);
+      for (var i = 0; i < bytes.length; i++) {
+        out[i] = bytes[i] ^ XOR_KEY[i % XOR_KEY.length];
+      }
+      return out;
+    }
+
+    function utf8Encode(str) {
+      if (typeof TextEncoder !== 'undefined') {
+        return new TextEncoder().encode(str);
+      }
+      var encoded = unescape(encodeURIComponent(str));
+      var out = new Uint8Array(encoded.length);
+      for (var i = 0; i < encoded.length; i++) {
+        out[i] = encoded.charCodeAt(i);
+      }
+      return out;
+    }
+
+    function utf8Decode(bytes) {
+      if (typeof TextDecoder !== 'undefined') {
+        return new TextDecoder().decode(bytes);
+      }
+      var binary = '';
+      for (var i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return decodeURIComponent(escape(binary));
+    }
+
+    function sanitizeCard(input) {
+      var src = input && typeof input === 'object' ? input : {};
+      var songNum = Number(src.s);
+      if (songNum !== 0 && songNum !== 1) {
+        songNum = DEFAULT_CARD.s;
+      }
+      var to = typeof src.t === 'string' && src.t.trim() ? src.t.trim() : DEFAULT_CARD.t;
+      var msg = typeof src.m === 'string' && src.m.trim() ? src.m.replace(/\r\n/g, '\n').trim() : DEFAULT_CARD.m;
+      var from = typeof src.f === 'string' && src.f.trim() ? src.f.trim() : DEFAULT_CARD.f;
+      var date = typeof src.d === 'string' && src.d.trim() ? src.d.trim() : DEFAULT_CARD.d;
+      return { t: to, m: msg, f: from, d: date, s: songNum };
+    }
+
+    function encode(data) {
+      var clean = sanitizeCard(data);
+      var json = JSON.stringify(clean);
+      var bytes = utf8Encode(json);
+      var obfuscated = xorBytes(bytes);
+      return VERSION_PREFIX + bytesToBase64Url(obfuscated);
+    }
+
+    function decode(token) {
+      if (!token || typeof token !== 'string') {
+        return sanitizeCard(DEFAULT_CARD);
+      }
+      try {
+        var trimmed = token.trim();
+        if (trimmed.indexOf(VERSION_PREFIX) !== 0) {
+          return sanitizeCard(DEFAULT_CARD);
+        }
+        var payload = trimmed.slice(VERSION_PREFIX.length);
+        var bytes = base64UrlToBytes(payload);
+        var restored = xorBytes(bytes);
+        var json = utf8Decode(restored);
+        var parsed = JSON.parse(json);
+        return sanitizeCard(parsed);
+      } catch (err) {
+        return sanitizeCard(DEFAULT_CARD);
+      }
+    }
+
+    function getTokenFromLocation() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qToken = params.get('g');
+        if (qToken) return qToken;
+      } catch (err) {}
+      var hash = window.location.hash || '';
+      var match = hash.match(/(?:^#|&)g=([^&]+)/);
+      if (match && match[1]) {
+        try {
+          return decodeURIComponent(match[1]);
+        } catch (err2) {
+          return match[1];
+        }
+      }
+      return '';
+    }
+
+    function decodeFromLocation() {
+      if (global.__SHORT_CARD__ && typeof global.__SHORT_CARD__ === 'object') {
+        return sanitizeCard(global.__SHORT_CARD__);
+      }
+      var token = getTokenFromLocation();
+      return decode(token);
+    }
+
+    function isMakerMode() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('make') === '1') return true;
+      } catch (err) {}
+      return window.location.hash === '#make';
+    }
+
+    function getDefaultBaseUrl() {
+      try {
+        var u = new URL(window.location.href);
+        u.search = '';
+        u.hash = '';
+        return u.toString();
+      } catch (err) {
+        return window.location.href.split('?')[0].split('#')[0];
+      }
+    }
+
+    function buildShareUrl(baseUrl, data) {
+      var rawBase = (baseUrl && String(baseUrl).trim()) || getDefaultBaseUrl();
+      var token = encode(data);
+      try {
+        var u = new URL(rawBase);
+        u.searchParams.delete('make');
+        u.searchParams.set('g', token);
+        if (u.hash === '#make') {
+          u.hash = '';
+        }
+        return u.toString();
+      } catch (err) {
+        var cleanBase = rawBase.split('?')[0].split('#')[0];
+        return cleanBase + '?g=' + encodeURIComponent(token);
+      }
+    }
+
+    global.CardCodec = {
+      VERSION_PREFIX: VERSION_PREFIX,
+      DEFAULT_CARD: DEFAULT_CARD,
+      TEMPLATE_CATEGORIES: TEMPLATE_CATEGORIES,
+      TEMPLATES: TEMPLATES,
+      SONGS: SONGS,
+      encode: encode,
+      decode: decode,
+      sanitizeCard: sanitizeCard,
+      decodeFromLocation: decodeFromLocation,
+      isMakerMode: isMakerMode,
+      getDefaultBaseUrl: getDefaultBaseUrl,
+      buildShareUrl: buildShareUrl
+    };
+  })(window);
+
+  /* =========================================================================
+     Module 2: FestiveAudio (Pure Web Audio Pentatonic Guzheng & Chimes)
+     ========================================================================= */
+  (function (global) {
+    'use strict';
+
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+    var ctx = null;
+    var masterGain = null;
+    var musicGain = null;
+    var sfxGain = null;
+    var reverbInput = null;
+    var unlocked = false;
+    var muted = false;
+    var bgmActive = false;
+    var currentSongId = 0;
+    var schedulerTimer = null;
+    var nextNoteTime = 0;
+    var currentEventIndex = 0;
+    var lastFireworkTime = 0;
+
+    // Chinese Pentatonic & Extended Frequencies
+    var NOTE_FREQ = {
+      R: 0,
+      D3: 146.83,
+      E3: 164.81,
+      G3: 196.00,
+      A3: 220.00,
+      B3: 246.94,
+      C4: 261.63,
+      D4: 293.66,
+      E4: 329.63,
+      G4: 392.00,
+      A4: 440.00,
+      B4: 493.88,
+      C5: 523.25,
+      D5: 587.33,
+      E5: 659.25,
+      G5: 783.99,
+      A5: 880.00,
+      B5: 987.77,
+      C6: 1046.50,
+      D6: 1174.66,
+      E6: 1318.51,
+      G6: 1567.98,
+      A6: 1760.00,
+      C7: 2093.00,
+      D7: 2349.32,
+      E7: 2637.02
+    };
+
+    // Song 0: 喜洋洋 / 恭贺新禧风 (Bright Festive Pentatonic, G-Gong, 118 BPM)
+    // Entry: [beats, melodyNotes[], bassNotes[]]
+    var SONG_FESTIVE_SPRING = {
+      bpm: 118,
+      events: [
+        // Phrase 1: Bright joyful opening
+        [0.5, ['G5'], ['G3', 'D4']],
+        [0.5, ['A5'], []],
+        [0.5, ['B5'], ['G4']],
+        [0.5, ['D6'], []],
+        [1.0, ['E6'], ['C4', 'G4']],
+        [0.5, ['D6'], []],
+        [0.5, ['B5'], ['D4']],
+        // Phrase 2
+        [0.5, ['A5'], ['D4', 'A4']],
+        [0.5, ['B5'], []],
+        [0.5, ['A5'], ['G4']],
+        [0.5, ['G5'], []],
+        [1.0, ['E5'], ['E3', 'B3', 'E4']],
+        [1.0, ['D5'], ['D4']],
+        // Phrase 3: Rising celebration
+        [0.5, ['G5'], ['G3', 'D4']],
+        [0.5, ['G5'], []],
+        [0.5, ['A5'], ['D4']],
+        [0.5, ['B5'], []],
+        [0.5, ['D6'], ['G4']],
+        [0.5, ['E6'], []],
+        [1.0, ['G6'], ['G3', 'B3', 'D4']],
+        // Phrase 4: Cadence
+        [0.5, ['E6'], ['C4', 'E4']],
+        [0.5, ['D6'], []],
+        [0.5, ['B5'], ['D4', 'A4']],
+        [0.5, ['A5'], []],
+        [1.5, ['G5'], ['G3', 'D4', 'G4']],
+        [0.5, ['R'], []],
+        // Phrase 5: Lively syncopated B-section
+        [0.5, ['D6'], ['D4', 'A4']],
+        [0.5, ['E6'], []],
+        [0.5, ['D6'], ['G4']],
+        [0.5, ['B5'], []],
+        [0.5, ['A5'], ['E4', 'B4']],
+        [0.5, ['B5'], []],
+        [1.0, ['D6'], ['D4']],
+        // Phrase 6
+        [0.5, ['E6'], ['C4', 'G4']],
+        [0.5, ['G6'], []],
+        [0.5, ['E6'], ['E4']],
+        [0.5, ['D6'], []],
+        [1.0, ['B5'], ['G3', 'D4', 'G4']],
+        [1.0, ['A5'], ['D4']],
+        // Phrase 7: Grand festive return
+        [0.5, ['B5'], ['G3', 'D4']],
+        [0.5, ['D6'], []],
+        [0.5, ['E6'], ['C4', 'G4']],
+        [0.5, ['D6'], []],
+        [0.5, ['B5'], ['D4']],
+        [0.5, ['A5'], []],
+        [0.5, ['G5'], ['E4']],
+        [0.5, ['A5'], []],
+        // Phrase 8: Final joyful cadence
+        [0.5, ['B5'], ['G3', 'D4']],
+        [0.5, ['A5'], []],
+        [0.5, ['G5'], ['D4', 'A4']],
+        [0.5, ['E5'], []],
+        [2.0, ['G5'], ['G3', 'B3', 'D4', 'G4']],
+        [0.5, ['R'], []]
+      ]
+    };
+
+    // Song 1: 花好月圆夜 (Gentle Lyrical Ancient-Style Pentatonic, C-Gong, 82 BPM)
+    var SONG_BLOOMING_MOON = {
+      bpm: 82,
+      events: [
+        // Bar 1-2: Flowing gentle opening
+        [1.0, ['E5'], ['C4', 'G4']],
+        [0.5, ['G5'], ['C5']],
+        [0.5, ['A5'], []],
+        [1.5, ['G5'], ['E4', 'G4']],
+        [0.5, ['E5'], []],
+        // Bar 3-4
+        [1.0, ['D5'], ['G3', 'D4']],
+        [0.5, ['E5'], ['G4']],
+        [0.5, ['D5'], []],
+        [2.0, ['C5'], ['C4', 'E4', 'G4']],
+        // Bar 5-6: Ascending moonlit phrase
+        [1.0, ['G5'], ['A3', 'E4']],
+        [0.5, ['A5'], ['A4']],
+        [0.5, ['C6'], []],
+        [1.0, ['D6'], ['D4', 'A4']],
+        [0.5, ['C6'], ['G4']],
+        [0.5, ['A5'], []],
+        // Bar 7-8
+        [1.5, ['G5'], ['C4', 'G4', 'C5']],
+        [0.5, ['E5'], []],
+        [1.5, ['D5'], ['G3', 'D4', 'G4']],
+        [0.5, ['R'], []],
+        // Bar 9-10: Warm lyrical climax
+        [1.0, ['C6'], ['C4', 'E4', 'G4']],
+        [0.5, ['D6'], ['C5']],
+        [0.5, ['E6'], []],
+        [1.5, ['D6'], ['G3', 'D4', 'G4']],
+        [0.5, ['C6'], []],
+        // Bar 11-12
+        [1.0, ['A5'], ['A3', 'E4', 'A4']],
+        [0.5, ['C6'], ['G4']],
+        [0.5, ['A5'], []],
+        [2.0, ['G5'], ['C4', 'E4', 'G4']],
+        // Bar 13-14: Graceful descent
+        [1.0, ['A5'], ['A3', 'E4']],
+        [0.5, ['G5'], ['G4']],
+        [0.5, ['E5'], []],
+        [1.0, ['D5'], ['G3', 'D4']],
+        [0.5, ['E5'], ['G4']],
+        [0.5, ['G5'], []],
+        // Bar 15-16: Serene resolution
+        [1.0, ['E5'], ['C4', 'G4']],
+        [1.0, ['D5'], ['G3', 'D4']],
+        [2.5, ['C5'], ['C4', 'E4', 'G4', 'C5']],
+        [0.5, ['R'], []]
+      ]
+    };
+
+    var SONG_LIST = [SONG_FESTIVE_SPRING, SONG_BLOOMING_MOON];
+
+    function initContext() {
+      if (ctx || !AudioCtx) return;
+      try {
+        ctx = new AudioCtx();
+      } catch (err) {
+        return;
+      }
+
+      masterGain = ctx.createGain();
+      masterGain.gain.value = muted ? 0 : 0.74;
+      masterGain.connect(ctx.destination);
+
+      musicGain = ctx.createGain();
+      musicGain.gain.value = 0.72;
+      musicGain.connect(masterGain);
+
+      sfxGain = ctx.createGain();
+      sfxGain.gain.value = 0.86;
+      sfxGain.connect(masterGain);
+
+      // Warm silk-hall stereo feedback delay reverb for guzheng resonance
+      reverbInput = ctx.createGain();
+      reverbInput.gain.value = 0.30;
+
+      var lowpass = ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 3000;
+
+      var delayL = ctx.createDelay(0.6);
+      var delayR = ctx.createDelay(0.6);
+      delayL.delayTime.value = 0.23;
+      delayR.delayTime.value = 0.33;
+
+      var fbL = ctx.createGain();
+      var fbR = ctx.createGain();
+      fbL.gain.value = 0.32;
+      fbR.gain.value = 0.27;
+
+      if (typeof ctx.createChannelMerger === 'function') {
+        var merger = ctx.createChannelMerger(2);
+        reverbInput.connect(lowpass);
+        lowpass.connect(delayL);
+        lowpass.connect(delayR);
+        delayL.connect(fbL);
+        fbL.connect(delayR);
+        delayR.connect(fbR);
+        fbR.connect(delayL);
+        delayL.connect(merger, 0, 0);
+        delayR.connect(merger, 0, 1);
+        merger.connect(masterGain);
+      } else {
+        reverbInput.connect(lowpass);
+        lowpass.connect(delayL);
+        delayL.connect(fbL);
+        fbL.connect(delayL);
+        delayL.connect(masterGain);
+      }
+    }
+
+    // Warm Guzheng + Celesta plucked string tone
+    function playPluck(freq, startTime, duration, velocity, dest) {
+      if (!ctx || !freq || freq <= 0) return;
+      var target = dest || musicGain;
+      var vel = velocity == null ? 0.16 : velocity;
+      var t0 = Math.max(startTime, ctx.currentTime + 0.005);
+      var dur = Math.max(duration, 0.30);
+
+      // Fundamental warm triangle/sine hybrid
+      var osc1 = ctx.createOscillator();
+      var gain1 = ctx.createGain();
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, t0);
+
+      var filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(Math.min(5400, freq * 5.2), t0);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(700, freq * 1.6), t0 + Math.min(0.45, dur * 0.7));
+
+      gain1.gain.setValueAtTime(0.0001, t0);
+      gain1.gain.linearRampToValueAtTime(vel, t0 + 0.006);
+      gain1.gain.exponentialRampToValueAtTime(vel * 0.36, t0 + Math.min(0.22, dur * 0.35));
+      gain1.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 1.55);
+
+      osc1.connect(filter);
+      filter.connect(gain1);
+      gain1.connect(target);
+      if (reverbInput) gain1.connect(reverbInput);
+      osc1.start(t0);
+      osc1.stop(t0 + dur * 1.65);
+
+      // 2nd harmonic silk resonance
+      if (freq < 2200) {
+        var osc2 = ctx.createOscillator();
+        var gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2.0, t0);
+        gain2.gain.setValueAtTime(0.0001, t0);
+        gain2.gain.linearRampToValueAtTime(vel * 0.20, t0 + 0.004);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.min(0.36, dur * 0.6));
+        osc2.connect(gain2);
+        gain2.connect(target);
+        osc2.start(t0);
+        osc2.stop(t0 + Math.min(0.40, dur * 0.65));
+      }
+
+      // Crisp plucked 3rd harmonic sparkle
+      if (freq < 1600) {
+        var osc3 = ctx.createOscillator();
+        var gain3 = ctx.createGain();
+        osc3.type = 'sine';
+        osc3.frequency.setValueAtTime(freq * 3.0, t0);
+        gain3.gain.setValueAtTime(0.0001, t0);
+        gain3.gain.linearRampToValueAtTime(vel * 0.09, t0 + 0.002);
+        gain3.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
+        osc3.connect(gain3);
+        gain3.connect(target);
+        osc3.start(t0);
+        osc3.stop(t0 + 0.15);
+      }
+    }
+
+    function scheduleLoop() {
+      if (!ctx || !bgmActive || ctx.state !== 'running') return;
+      var song = SONG_LIST[currentSongId] || SONG_LIST[0];
+      var secPerBeat = 60 / song.bpm;
+      var horizon = ctx.currentTime + 0.45;
+
+      if (nextNoteTime < ctx.currentTime + 0.05) {
+        nextNoteTime = ctx.currentTime + 0.08;
+      }
+
+      while (nextNoteTime < horizon) {
+        var ev = song.events[currentEventIndex];
+        var beats = ev[0];
+        var mel = ev[1];
+        var bass = ev[2];
+        var dur = beats * secPerBeat;
+
+        for (var i = 0; i < mel.length; i++) {
+          var f = NOTE_FREQ[mel[i]] || 0;
+          if (f > 0) {
+            playPluck(f, nextNoteTime, Math.max(0.55, dur * 1.45), 0.16, musicGain);
+          }
+        }
+        for (var j = 0; j < bass.length; j++) {
+          var bf = NOTE_FREQ[bass[j]] || 0;
+          if (bf > 0) {
+            playPluck(bf, nextNoteTime + j * 0.032, Math.max(0.9, dur * 1.9), 0.068, musicGain);
+          }
+        }
+
+        nextNoteTime += dur;
+        currentEventIndex = (currentEventIndex + 1) % song.events.length;
+      }
+    }
+
+    function startScheduler() {
+      if (schedulerTimer) return;
+      schedulerTimer = window.setInterval(scheduleLoop, 120);
+    }
+
+    function stopScheduler() {
+      if (schedulerTimer) {
+        window.clearInterval(schedulerTimer);
+        schedulerTimer = null;
+      }
+    }
+
+    function unlock() {
+      initContext();
+      if (!ctx) return false;
+      unlocked = true;
+      if (ctx.state === 'suspended' && !muted) {
+        var p = ctx.resume();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+      if (masterGain) {
+        var now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(muted ? 0 : 0.74, now, 0.04);
+      }
+      return true;
+    }
+
+    function startBGM(songId) {
+      if (songId === 0 || songId === 1) {
+        currentSongId = songId;
+      }
+      unlock();
+      if (!ctx) return;
+      bgmActive = true;
+      currentEventIndex = 0;
+      nextNoteTime = ctx.currentTime + 0.30;
+      startScheduler();
+      scheduleLoop();
+    }
+
+    function setSong(songId) {
+      var normalized = Number(songId) === 1 ? 1 : 0;
+      if (normalized === currentSongId && bgmActive) return;
+      currentSongId = normalized;
+      currentEventIndex = 0;
+      if (ctx) {
+        nextNoteTime = ctx.currentTime + 0.12;
+        if (bgmActive && !muted) {
+          scheduleLoop();
+        }
+      }
+    }
+
+    function setMuted(nextMuted) {
+      muted = !!nextMuted;
+      if (!ctx || !masterGain) return muted;
+      var now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(muted ? 0 : 0.74, now, 0.05);
+      if (!muted && ctx.state === 'suspended') {
+        var p = ctx.resume();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+      if (!muted && bgmActive) {
+        nextNoteTime = ctx.currentTime + 0.15;
+        startScheduler();
+      }
+      return muted;
+    }
+
+    function toggleMute() {
+      if (!unlocked) {
+        unlock();
+        muted = false;
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(0.74, ctx.currentTime, 0.04);
+        }
+        if (bgmActive) {
+          startScheduler();
+        }
+        return false;
+      }
+      return setMuted(!muted);
+    }
+
+    // Guzheng pentatonic glissando on opening red envelope
+    function playEnvelopeOpen() {
+      if (muted || !ctx || ctx.state !== 'running') return;
+      var now = ctx.currentTime + 0.02;
+      var gliss = ['D4', 'E4', 'G4', 'A4', 'B4', 'D5', 'E5', 'G5', 'A5', 'D6'];
+      for (var i = 0; i < gliss.length; i++) {
+        playPluck(NOTE_FREQ[gliss[i]], now + i * 0.048, 1.35, 0.115, sfxGain);
+      }
+    }
+
+    // Warm golden chord when the 3D palace lantern ignites
+    function playLanternIgnite() {
+      if (muted || !ctx || ctx.state !== 'running') return;
+      var now = ctx.currentTime + 0.02;
+      var chord = ['G4', 'B4', 'D5', 'G5', 'A5', 'D6'];
+      for (var i = 0; i < chord.length; i++) {
+        playPluck(NOTE_FREQ[chord[i]], now + i * 0.055, 1.9, 0.105, sfxGain);
+      }
+    }
+
+    // Festive firework sparkle chime + soft celebratory pop
+    function playFirework() {
+      if (muted || !ctx || ctx.state !== 'running') return;
+      var nowMs = Date.now();
+      if (nowMs - lastFireworkTime < 90) return;
+      lastFireworkTime = nowMs;
+
+      var now = ctx.currentTime + 0.01;
+      // Soft low-mid festive burst thump
+      var popOsc = ctx.createOscillator();
+      var popGain = ctx.createGain();
+      popOsc.type = 'sine';
+      popOsc.frequency.setValueAtTime(175, now);
+      popOsc.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+      popGain.gain.setValueAtTime(0.0001, now);
+      popGain.gain.linearRampToValueAtTime(0.11, now + 0.008);
+      popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      popOsc.connect(popGain);
+      popGain.connect(sfxGain);
+      popOsc.start(now);
+      popOsc.stop(now + 0.18);
+
+      // High pentatonic chime sparkles
+      var pool = ['G6', 'A6', 'C7', 'D7', 'E7'];
+      var p1 = pool[Math.floor(Math.random() * pool.length)];
+      var p2 = pool[Math.floor(Math.random() * pool.length)];
+      playPluck(NOTE_FREQ[p1], now + 0.02, 0.62, 0.09, sfxGain);
+      playPluck(NOTE_FREQ[p2], now + 0.075, 0.55, 0.06, sfxGain);
+    }
+
+    // Jade-gold bell chime when opening the greeting card
+    function playCardOpen() {
+      if (muted || !ctx || ctx.state !== 'running') return;
+      var now = ctx.currentTime + 0.01;
+      playPluck(NOTE_FREQ.G5, now, 1.0, 0.11, sfxGain);
+      playPluck(NOTE_FREQ.D6, now + 0.11, 1.25, 0.105, sfxGain);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (!ctx || !unlocked) return;
+      if (document.hidden) {
+        stopScheduler();
+        if (ctx.state === 'running') {
+          var sp = ctx.suspend();
+          if (sp && typeof sp.catch === 'function') sp.catch(function () {});
+        }
+      } else if (!muted) {
+        var rp = ctx.resume();
+        if (rp && typeof rp.then === 'function') {
+          rp.then(function () {
+            if (bgmActive) {
+              nextNoteTime = ctx.currentTime + 0.15;
+              startScheduler();
+            }
+          }).catch(function () {});
+        }
+      }
+    });
+
+    global.FestiveAudio = {
+      unlock: unlock,
+      startBGM: startBGM,
+      setSong: setSong,
+      setMuted: setMuted,
+      toggleMute: toggleMute,
+      isMuted: function () { return muted; },
+      getSongId: function () { return currentSongId; },
+      playEnvelopeOpen: playEnvelopeOpen,
+      playLanternIgnite: playLanternIgnite,
+      playFirework: playFirework,
+      playCardOpen: playCardOpen
+    };
+  })(window);
+
+  /* =========================================================================
+     Module 3: LanternScene (Pure Self-Contained 3D Perspective Canvas Engine)
+     3D Imperial Red Palace Lantern + Tassels + Twin Gold Ribbons + Fireworks
+     ========================================================================= */
+  (function (global) {
+    'use strict';
+
+    var canvas = null;
+    var ctx = null;
+    var width = 1;
+    var height = 1;
+    var dpr = 1;
+    var rafId = null;
+
+    var callbacks = {
+      onAssembled: null,
+      onCrestTap: null,
+      onFirework: null
+    };
+
+    var interactionEnabled = false;
+    var state = 'scattered'; // 'scattered' | 'assembling' | 'assembled'
+    var assembleStartMs = 0;
+    var ASSEMBLE_DURATION_MS = 2500;
+    var igniteFlash = 0;
+
+    // Camera / 3D orbit controls
+    var rotY = 0;
+    var rotX = 0.08;
+    var velY = 0.0042;
+    var velX = 0;
+    var camDist = 9.2;
+    var targetCamDist = 9.2;
+    var MIN_DIST = 5.8;
+    var MAX_DIST = 14.5;
+
+    // Projected top lantern crest screen position for hit testing
+    var crestScreen = { x: -999, y: -999, r: 44 };
+
+    // Pointer / Touch state
+    var pointers = {};
+    var pointerCount = 0;
+    var isDragging = false;
+    var dragStartX = 0;
+    var dragStartY = 0;
+    var lastX = 0;
+    var lastY = 0;
+    var dragMoved = false;
+    var pinchStartDist = 0;
+    var pinchStartCam = 9.2;
+
+    // Pre-rendered glow sprites for fast additive 3D particle rendering
+    var sprites = {};
+    function createGlowSprite(innerColor, midColor, outerColor, size) {
+      var c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      var g = c.getContext('2d');
+      var half = size / 2;
+      var grad = g.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.28, midColor);
+      grad.addColorStop(0.68, outerColor);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function createPlumSprite(size) {
+      var c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      var g = c.getContext('2d');
+      var cx = size / 2;
+      var cy = size / 2;
+      var r = size * 0.21;
+      g.save();
+      g.translate(cx, cy);
+      for (var i = 0; i < 5; i++) {
+        var ang = (i * Math.PI * 2) / 5 - Math.PI / 2;
+        var px = Math.cos(ang) * r * 1.15;
+        var py = Math.sin(ang) * r * 1.15;
+        var pg = g.createRadialGradient(px, py, 0, px, py, r * 1.1);
+        pg.addColorStop(0, 'rgba(255, 240, 210, 0.96)');
+        pg.addColorStop(0.55, 'rgba(255, 178, 128, 0.72)');
+        pg.addColorStop(1, 'rgba(220, 62, 72, 0)');
+        g.fillStyle = pg;
+        g.beginPath();
+        g.arc(px, py, r, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.fillStyle = 'rgba(255, 246, 200, 0.95)';
+      g.beginPath();
+      g.arc(0, 0, r * 0.45, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+      return c;
+    }
+
+    function initSprites() {
+      sprites.red = createGlowSprite('rgba(255, 224, 195, 0.96)', 'rgba(255, 78, 52, 0.88)', 'rgba(185, 16, 20, 0.22)', 48);
+      sprites.crimson = createGlowSprite('rgba(255, 196, 178, 0.92)', 'rgba(232, 42, 46, 0.85)', 'rgba(138, 10, 18, 0.18)', 48);
+      sprites.gold = createGlowSprite('rgba(255, 253, 232, 0.98)', 'rgba(255, 208, 102, 0.88)', 'rgba(205, 128, 28, 0.20)', 48);
+      sprites.core = createGlowSprite('rgba(255, 255, 245, 1)', 'rgba(255, 224, 130, 0.92)', 'rgba(245, 138, 36, 0.28)', 56);
+      sprites.jade = createGlowSprite('rgba(232, 255, 245, 0.96)', 'rgba(92, 236, 178, 0.86)', 'rgba(24, 152, 108, 0.22)', 44);
+      sprites.plum = createPlumSprite(40);
+    }
+
+    // Main lantern & ribbon particles
+    var particles = [];
+    // Ambient floating embers / plum blossoms
+    var embers = [];
+    // Active 3D firework bursts
+    var fireworks = [];
+
+    function rand(a, b) {
+      return a + Math.random() * (b - a);
+    }
+
+    function buildLanternParticles() {
+      particles = [];
+
+      function pushParticle(tx, ty, tz, spriteKey, size, phase, extra) {
+        var rScatter = rand(3.6, 8.2);
+        var theta = rand(0, Math.PI * 2);
+        var phi = Math.acos(rand(-1, 1));
+        particles.push({
+          sx: rScatter * Math.sin(phi) * Math.cos(theta),
+          sy: rScatter * Math.cos(phi),
+          sz: rScatter * Math.sin(phi) * Math.sin(theta),
+          tx: tx,
+          ty: ty,
+          tz: tz,
+          x: 0,
+          y: 0,
+          z: 0,
+          sprite: spriteKey,
+          size: size,
+          phase: phase,
+          twinkleSpeed: rand(1.6, 4.2),
+          kind: extra && extra.kind ? extra.kind : 'body',
+          tasselFactor: extra && extra.tasselFactor ? extra.tasselFactor : 0,
+          ribbonAngle: extra && extra.ribbonAngle != null ? extra.ribbonAngle : 0,
+          ribbonDir: extra && extra.ribbonDir || 1,
+          ribbonRadius: extra && extra.ribbonRadius || 0,
+          ribbonY: extra && extra.ribbonY || 0,
+          vortexDelay: rand(0, 0.26)
+        });
+      }
+
+      // 1. Imperial Palace Lantern Body (3D curved octagonal/hexagonal ribbed lantern)
+      // y from -1.25 to +1.45, centered slightly above origin (+0.10)
+      var bodyCount = 920;
+      for (var i = 0; i < bodyCount; i++) {
+        var u = rand(-1, 1); // normalized height -1..1
+        var y = 0.12 + u * 1.32;
+        // Classic palace lantern profile: gracefully rounded belly with slight taper at top/bottom
+        var profile = Math.pow(Math.max(0.05, 1 - u * u * 0.86), 0.56);
+        var angle = rand(0, Math.PI * 2);
+        // Subtle 8-rib scalloped palace lantern modulation
+        var scallop = 1 + 0.055 * Math.cos(angle * 8);
+        var radius = (1.58 * profile * scallop) * rand(0.95, 1.03);
+        var x = Math.cos(angle) * radius;
+        var z = Math.sin(angle) * radius;
+        var sp = Math.random() < 0.56 ? 'red' : (Math.random() < 0.82 ? 'crimson' : 'gold');
+        var sz = sp === 'gold' ? rand(0.11, 0.18) : rand(0.14, 0.24);
+        pushParticle(x, y, z, sp, sz, rand(0, Math.PI * 2), { kind: 'body' });
+      }
+
+      // 2. Eight Gilded Meridian Ribs + Equatorial Gold Band
+      for (var rib = 0; rib < 8; rib++) {
+        var ribAngle = (rib * Math.PI * 2) / 8;
+        for (var step = 0; step <= 26; step++) {
+          var ru = -1 + (step / 26) * 2;
+          var ry = 0.12 + ru * 1.32;
+          var rProf = Math.pow(Math.max(0.05, 1 - ru * ru * 0.86), 0.56);
+          var rRad = 1.66 * rProf * 1.055;
+          pushParticle(
+            Math.cos(ribAngle) * rRad,
+            ry,
+            Math.sin(ribAngle) * rRad,
+            'gold',
+            rand(0.14, 0.20),
+            rand(0, Math.PI * 2),
+            { kind: 'rib' }
+          );
+        }
+      }
+
+      // Equatorial auspicious gold & jade-inlaid decorative belt
+      for (var eq = 0; eq < 72; eq++) {
+        var eAng = (eq / 72) * Math.PI * 2;
+        var eRad = 1.68 * (1 + 0.04 * Math.cos(eAng * 8));
+        var isJade = (eq % 9 === 0);
+        pushParticle(
+          Math.cos(eAng) * eRad,
+          0.12 + Math.sin(eAng * 8) * 0.06,
+          Math.sin(eAng) * eRad,
+          isJade ? 'jade' : 'gold',
+          isJade ? 0.22 : 0.15,
+          rand(0, Math.PI * 2),
+          { kind: 'belt' }
+        );
+      }
+
+      // 3. Glowing Golden Candle Core inside the lantern
+      for (var c = 0; c < 130; c++) {
+        var cr = Math.pow(Math.random(), 0.6) * 0.68;
+        var ca = rand(0, Math.PI * 2);
+        var cy = 0.12 + rand(-0.62, 0.65) * (1 - cr * 0.5);
+        pushParticle(
+          Math.cos(ca) * cr,
+          cy,
+          Math.sin(ca) * cr,
+          'core',
+          rand(0.22, 0.38),
+          rand(0, Math.PI * 2),
+          { kind: 'core' }
+        );
+      }
+
+      // 4. Top & Bottom Carved Gold Palace Crowns (雕花金顶与底座)
+      for (var tier = 0; tier < 2; tier++) {
+        var isTop = tier === 0;
+        var baseY = isTop ? 1.48 : -1.24;
+        var crownRings = [
+          { yOff: 0, r: 0.96, cnt: 56, sp: 'gold' },
+          { yOff: isTop ? 0.18 : -0.18, r: 0.78, cnt: 44, sp: 'gold' },
+          { yOff: isTop ? 0.34 : -0.32, r: 0.44, cnt: 28, sp: 'core' }
+        ];
+        for (var rIdx = 0; rIdx < crownRings.length; rIdx++) {
+          var ring = crownRings[rIdx];
+          for (var k = 0; k < ring.cnt; k++) {
+            var ka = (k / ring.cnt) * Math.PI * 2;
+            // Upturned eaves at 8 corners on outer ring
+            var eaveLift = (rIdx === 0) ? Math.max(0, Math.cos(ka * 8)) * (isTop ? 0.14 : -0.11) : 0;
+            var eaveRad = ring.r + (rIdx === 0 ? Math.max(0, Math.cos(ka * 8)) * 0.18 : 0);
+            var spKey = (rIdx === 1 && k % 6 === 0) ? 'jade' : ring.sp;
+            pushParticle(
+              Math.cos(ka) * eaveRad,
+              baseY + ring.yOff + eaveLift,
+              Math.sin(ka) * eaveRad,
+              spKey,
+              spKey === 'jade' ? 0.21 : rand(0.14, 0.21),
+              rand(0, Math.PI * 2),
+              { kind: 'crown' }
+            );
+          }
+        }
+      }
+
+      // 5. Top Lantern Finial / Interactive Crest (宫灯金顶提环)
+      for (var f = 0; f < 46; f++) {
+        var fa = (f / 46) * Math.PI * 2;
+        var fx = Math.cos(fa) * 0.26;
+        var fy = 2.18 + Math.sin(fa) * 0.26;
+        pushParticle(fx, fy, 0, 'core', rand(0.17, 0.25), rand(0, Math.PI * 2), { kind: 'crest' });
+      }
+      // Bright jewel at the very top of crest
+      for (var jw = 0; jw < 16; jw++) {
+        pushParticle(rand(-0.08, 0.08), 2.18 + rand(-0.08, 0.08), rand(-0.08, 0.08), 'core', rand(0.24, 0.34), rand(0, Math.PI * 2), { kind: 'crest' });
+      }
+
+      // 6. Flowing Golden & Crimson Tassels (流苏穗子)
+      // Central jade-gold knot bead below bottom crown
+      for (var kn = 0; kn < 24; kn++) {
+        var ka2 = rand(0, Math.PI * 2);
+        var kr2 = rand(0, 0.18);
+        pushParticle(Math.cos(ka2) * kr2, -1.66 + rand(-0.1, 0.1), Math.sin(ka2) * kr2, kn % 3 === 0 ? 'jade' : 'gold', 0.20, rand(0, Math.PI * 2), { kind: 'tassel', tasselFactor: 0.08 });
+      }
+      // 14 silky flowing strands
+      var strandCount = 14;
+      for (var s = 0; s < strandCount; s++) {
+        var sAng = (s / strandCount) * Math.PI * 2;
+        var sRadBase = s < 5 ? rand(0.03, 0.10) : rand(0.12, 0.24);
+        var ptsPerStrand = 14;
+        for (var p = 0; p < ptsPerStrand; p++) {
+          var frac = p / (ptsPerStrand - 1);
+          var ty = -1.78 - frac * 1.48;
+          var spread = sRadBase * (1 + frac * 0.75);
+          var spT = frac > 0.65 ? 'gold' : (s % 3 === 0 ? 'red' : 'gold');
+          pushParticle(
+            Math.cos(sAng) * spread,
+            ty,
+            Math.sin(sAng) * spread,
+            spT,
+            rand(0.11, 0.18) * (1 - frac * 0.22),
+            sAng + frac * 2.5,
+            { kind: 'tassel', tasselFactor: 0.15 + frac * 0.95 }
+          );
+        }
+      }
+
+      // 7. Twin Auspicious Gold Ribbons (双金祥云飘带) orbiting the lantern
+      for (var rb = 0; rb < 2; rb++) {
+        var dir = rb === 0 ? 1 : -1;
+        var offsetAng = rb * Math.PI;
+        var ribPts = 115;
+        for (var rp = 0; rp < ribPts; rp++) {
+          var t = rp / (ribPts - 1);
+          var ang = offsetAng + t * Math.PI * 3.2 * dir;
+          var yPos = -1.45 + t * 3.15;
+          var rad = 2.18 + Math.sin(t * Math.PI) * 0.42;
+          var isPearl = (rp % 16 === 0);
+          pushParticle(
+            Math.cos(ang) * rad,
+            yPos,
+            Math.sin(ang) * rad,
+            isPearl ? 'jade' : (rp % 5 === 0 ? 'core' : 'gold'),
+            isPearl ? 0.22 : rand(0.12, 0.18),
+            t * Math.PI * 4,
+            {
+              kind: 'ribbon',
+              ribbonAngle: ang,
+              ribbonDir: dir,
+              ribbonRadius: rad,
+              ribbonY: yPos
+            }
+          );
+        }
+      }
+    }
+
+    function buildEmbers() {
+      embers = [];
+      for (var i = 0; i < 165; i++) {
+        var isPlum = i < 36;
+        embers.push({
+          x: rand(-5.8, 5.8),
+          y: rand(-4.8, 4.8),
+          z: rand(-5.8, 5.8),
+          vy: isPlum ? rand(0.004, 0.011) : rand(0.006, 0.017),
+          driftPhase: rand(0, Math.PI * 2),
+          driftAmp: rand(0.004, 0.014),
+          size: isPlum ? rand(0.24, 0.36) : rand(0.09, 0.18),
+          sprite: isPlum ? 'plum' : (Math.random() < 0.72 ? 'gold' : 'red'),
+          alpha: rand(0.38, 0.88)
+        });
+      }
+    }
+
+    function spawnFireworkAtScreen(clientX, clientY) {
+      var rect = canvas.getBoundingClientRect();
+      var sx = clientX - rect.left;
+      var sy = clientY - rect.top;
+      var focal = Math.min(width, height) * 0.96;
+      var zDepth = rand(-1.2, 1.8);
+      var distFromCam = camDist - zDepth;
+      var wx = ((sx - width / 2) * distFromCam) / focal;
+      var wy = -((sy - height / 2) * distFromCam) / focal;
+
+      // Inverse-rotate into world space so firework stays naturally in 3D space when user rotates
+      var cosX = Math.cos(-rotX);
+      var sinX = Math.sin(-rotX);
+      var cosY = Math.cos(-rotY);
+      var sinY = Math.sin(-rotY);
+
+      var y1 = wy * cosX - zDepth * sinX;
+      var z1 = wy * sinX + zDepth * cosX;
+      var x2 = wx * cosY + z1 * sinY;
+      var z2 = -wx * sinY + z1 * cosY;
+
+      var burstCount = 72;
+      var palette = ['gold', 'red', 'core', 'crimson', 'jade'];
+      var primary = palette[Math.floor(Math.random() * 2)];
+      var secondary = Math.random() < 0.35 ? 'jade' : 'core';
+
+      for (var i = 0; i < burstCount; i++) {
+        var theta = rand(0, Math.PI * 2);
+        var phi = Math.acos(rand(-1, 1));
+        var speed = rand(0.035, 0.115);
+        fireworks.push({
+          x: x2,
+          y: y1,
+          z: z2,
+          vx: Math.sin(phi) * Math.cos(theta) * speed,
+          vy: Math.cos(phi) * speed + 0.018,
+          vz: Math.sin(phi) * Math.sin(theta) * speed,
+          life: 1.0,
+          decay: rand(0.012, 0.022),
+          size: rand(0.14, 0.28),
+          sprite: i % 4 === 0 ? secondary : (i % 2 === 0 ? primary : 'gold')
+        });
+      }
+
+      if (typeof callbacks.onFirework === 'function') {
+        callbacks.onFirework();
+      }
+    }
+
+    function resize() {
+      if (!canvas) return;
+      width = window.innerWidth || 390;
+      height = window.innerHeight || 844;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function project(x, y, z, cosY, sinY, cosX, sinX, focal) {
+      // Rotate around Y then X
+      var x1 = x * cosY - z * sinY;
+      var z1 = x * sinY + z * cosY;
+      var y2 = y * cosX - z1 * sinX;
+      var z2 = y * sinX + z1 * cosX;
+      var depth = camDist - z2;
+      if (depth < 0.8) return null;
+      var scale = focal / depth;
+      return {
+        sx: width * 0.5 + x1 * scale,
+        sy: height * 0.49 - y2 * scale,
+        scale: scale,
+        depth: depth
+      };
+    }
+
+    function drawFrame(nowMs) {
+      rafId = window.requestAnimationFrame(drawFrame);
+      var time = nowMs * 0.001;
+
+      // Clear with deep imperial cinnabar-crimson gradient
+      var bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.47, 10, width * 0.5, height * 0.5, Math.max(width, height) * 0.78);
+      bgGrad.addColorStop(0, '#38080e');
+      bgGrad.addColorStop(0.52, '#1a0406');
+      bgGrad.addColorStop(1, '#140305');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Smooth camera zoom & inertia
+      camDist += (targetCamDist - camDist) * 0.1;
+      if (!isDragging) {
+        rotY += velY;
+        rotX += velX;
+        velY += (0.0038 - velY) * 0.025;
+        velX *= 0.92;
+        rotX += (0.08 - rotX) * 0.015;
+      }
+      if (rotX > 0.72) rotX = 0.72;
+      if (rotX < -0.58) rotX = -0.58;
+
+      var cosY = Math.cos(rotY);
+      var sinY = Math.sin(rotY);
+      var cosX = Math.cos(rotX);
+      var sinX = Math.sin(rotX);
+      var focal = Math.min(width, height) * (width < 520 ? 1.02 : 0.92);
+
+      // Compute assembly progress
+      var rawProg = 0;
+      if (state === 'assembling') {
+        rawProg = Math.min(1, (nowMs - assembleStartMs) / ASSEMBLE_DURATION_MS);
+        if (rawProg >= 1) {
+          state = 'assembled';
+          igniteFlash = 1.0;
+          if (typeof callbacks.onAssembled === 'function') {
+            callbacks.onAssembled();
+          }
+        }
+      } else if (state === 'assembled') {
+        rawProg = 1;
+      }
+
+      if (igniteFlash > 0.002) {
+        igniteFlash *= 0.93;
+      } else {
+        igniteFlash = 0;
+      }
+
+      // Soft warm imperial halo behind the palace lantern
+      if (rawProg > 0.2) {
+        var haloProj = project(0, 0.12, 0, cosY, sinY, cosX, sinX, focal);
+        if (haloProj) {
+          var haloR = haloProj.scale * (2.6 + igniteFlash * 1.4);
+          var haloAlpha = Math.min(1, (rawProg - 0.2) / 0.8) * (0.28 + Math.sin(time * 2.1) * 0.04 + igniteFlash * 0.35);
+          var haloGrad = ctx.createRadialGradient(haloProj.sx, haloProj.sy, 0, haloProj.sx, haloProj.sy, haloR);
+          haloGrad.addColorStop(0, 'rgba(255, 198, 92, ' + (haloAlpha * 0.95).toFixed(3) + ')');
+          haloGrad.addColorStop(0.38, 'rgba(225, 48, 34, ' + (haloAlpha * 0.58).toFixed(3) + ')');
+          haloGrad.addColorStop(1, 'rgba(56, 8, 14, 0)');
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = haloGrad;
+          ctx.beginPath();
+          ctx.arc(haloProj.sx, haloProj.sy, haloR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Update projected crest hit-area
+      var crestProj = project(0, 2.18, 0, cosY, sinY, cosX, sinX, focal);
+      if (crestProj && state === 'assembled') {
+        crestScreen.x = crestProj.sx;
+        crestScreen.y = crestProj.sy;
+        crestScreen.r = Math.max(36, Math.min(64, crestProj.scale * 0.52));
+      } else {
+        crestScreen.x = -999;
+        crestScreen.y = -999;
+      }
+
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Draw ambient floating embers & plum petals
+      for (var e = 0; e < embers.length; e++) {
+        var em = embers[e];
+        em.y += em.vy;
+        em.x += Math.sin(time * 0.8 + em.driftPhase) * em.driftAmp;
+        em.z += Math.cos(time * 0.7 + em.driftPhase) * em.driftAmp;
+        if (em.y > 4.9) {
+          em.y = -4.9;
+          em.x = rand(-5.8, 5.8);
+          em.z = rand(-5.8, 5.8);
+        }
+        var ep = project(em.x, em.y, em.z, cosY, sinY, cosX, sinX, focal);
+        if (!ep) continue;
+        var eDraw = em.size * ep.scale;
+        if (eDraw < 1.2) continue;
+        ctx.globalAlpha = em.alpha * (0.65 + 0.35 * Math.sin(time * 2.4 + em.driftPhase));
+        ctx.drawImage(sprites[em.sprite], ep.sx - eDraw * 0.5, ep.sy - eDraw * 0.5, eDraw, eDraw);
+      }
+
+      // Draw main 3D palace lantern particles
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        var px, py, pz;
+
+        if (state === 'scattered') {
+          var swirl = time * 0.16;
+          var sc = Math.cos(swirl);
+          var ss = Math.sin(swirl);
+          px = p.sx * sc - p.sz * ss;
+          py = p.sy + Math.sin(time * 0.8 + p.phase) * 0.18;
+          pz = p.sx * ss + p.sz * sc;
+        } else {
+          // Per-particle staggered ease-out with dramatic vortex twist during assembly
+          var localP = Math.max(0, Math.min(1, (rawProg - p.vortexDelay * 0.65) / (1 - p.vortexDelay * 0.65)));
+          var ease = 1 - Math.pow(1 - localP, 3);
+
+          // Target coordinates with live subtle animations when assembled
+          var tx = p.tx;
+          var ty = p.ty;
+          var tz = p.tz;
+
+          if (p.kind === 'tassel') {
+            // Gentle harmonic breeze swaying the hanging golden tassels
+            var swayX = Math.sin(time * 2.1 + p.phase * 0.5) * 0.24 * p.tasselFactor;
+            var swayZ = Math.cos(time * 1.65 + p.phase * 0.4) * 0.16 * p.tasselFactor;
+            tx += swayX;
+            tz += swayZ;
+          } else if (p.kind === 'ribbon') {
+            // Twin auspicious gold ribbons gliding smoothly around the lantern
+            var liveAng = p.ribbonAngle + time * 0.48 * p.ribbonDir;
+            tx = Math.cos(liveAng) * p.ribbonRadius;
+            tz = Math.sin(liveAng) * p.ribbonRadius;
+            ty = p.ribbonY + Math.sin(time * 1.8 + p.phase) * 0.08;
+          } else if (p.kind === 'core') {
+            var breathe = 1 + Math.sin(time * 2.8 + p.phase) * 0.08;
+            tx *= breathe;
+            tz *= breathe;
+          }
+
+          if (ease < 0.999) {
+            var vortexTwist = (1 - ease) * (1 - ease) * 4.8;
+            var vc = Math.cos(vortexTwist);
+            var vs = Math.sin(vortexTwist);
+            var rx = p.sx * vc - p.sz * vs;
+            var rz = p.sx * vs + p.sz * vc;
+            px = rx + (tx - rx) * ease;
+            py = p.sy + (ty - p.sy) * ease;
+            pz = rz + (tz - rz) * ease;
+          } else {
+            px = tx;
+            py = ty;
+            pz = tz;
+          }
+        }
+
+        var pr = project(px, py, pz, cosY, sinY, cosX, sinX, focal);
+        if (!pr) continue;
+
+        var twinkle = 0.68 + 0.32 * Math.sin(time * p.twinkleSpeed + p.phase);
+        var boost = (p.kind === 'core' || p.kind === 'crest') ? (1 + igniteFlash * 0.75) : (1 + igniteFlash * 0.35);
+        var drawSize = p.size * pr.scale * (0.88 + 0.16 * twinkle) * boost;
+        if (drawSize < 1.2) continue;
+
+        ctx.globalAlpha = Math.min(1, (0.55 + 0.45 * twinkle) * (state === 'scattered' ? 0.65 : 1));
+        ctx.drawImage(sprites[p.sprite], pr.sx - drawSize * 0.5, pr.sy - drawSize * 0.5, drawSize, drawSize);
+      }
+
+      // Update & draw 3D crimson-gold Spring Festival fireworks
+      for (var f = fireworks.length - 1; f >= 0; f--) {
+        var fw = fireworks[f];
+        fw.x += fw.vx;
+        fw.y += fw.vy;
+        fw.z += fw.vz;
+        fw.vx *= 0.975;
+        fw.vy = fw.vy * 0.975 - 0.0018; // gentle gravity
+        fw.vz *= 0.975;
+        fw.life -= fw.decay;
+
+        if (fw.life <= 0) {
+          fireworks.splice(f, 1);
+          continue;
+        }
+        var fp = project(fw.x, fw.y, fw.z, cosY, sinY, cosX, sinX, focal);
+        if (!fp) continue;
+        var fSize = fw.size * fp.scale * (0.55 + fw.life * 0.65);
+        ctx.globalAlpha = Math.min(1, fw.life * 1.15);
+        ctx.drawImage(sprites[fw.sprite], fp.sx - fSize * 0.5, fp.sy - fSize * 0.5, fSize, fSize);
+      }
+
+      ctx.globalAlpha = 1;
+    }
+
+    function getPinchDistance() {
+      var keys = Object.keys(pointers);
+      if (keys.length < 2) return 0;
+      var a = pointers[keys[0]];
+      var b = pointers[keys[1]];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function bindInput() {
+      canvas.addEventListener('pointerdown', function (e) {
+        if (!interactionEnabled) return;
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        pointerCount = Object.keys(pointers).length;
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+
+        if (pointerCount === 1) {
+          isDragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          velY = 0;
+          velX = 0;
+        } else if (pointerCount === 2) {
+          isDragging = false;
+          dragMoved = true;
+          pinchStartDist = getPinchDistance();
+          pinchStartCam = targetCamDist;
+        }
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (!interactionEnabled || !pointers[e.pointerId]) return;
+        pointers[e.pointerId].x = e.clientX;
+        pointers[e.pointerId].y = e.clientY;
+
+        if (pointerCount >= 2 && pinchStartDist > 10) {
+          var curDist = getPinchDistance();
+          if (curDist > 10) {
+            var ratio = pinchStartDist / curDist;
+            targetCamDist = Math.max(MIN_DIST, Math.min(MAX_DIST, pinchStartCam * ratio));
+          }
+          return;
+        }
+
+        if (!isDragging) return;
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 7) {
+          dragMoved = true;
+        }
+        rotY += dx * 0.0075;
+        rotX += dy * 0.0055;
+        velY = dx * 0.0038;
+        velX = dy * 0.0025;
+      });
+
+      function onPointerEnd(e) {
+        var wasSingleTap = (pointerCount === 1 && !dragMoved && interactionEnabled);
+        delete pointers[e.pointerId];
+        pointerCount = Object.keys(pointers).length;
+        if (pointerCount === 0) {
+          isDragging = false;
+        }
+
+        if (wasSingleTap) {
+          var rect = canvas.getBoundingClientRect();
+          var tapX = e.clientX - rect.left;
+          var tapY = e.clientY - rect.top;
+          var distToCrest = Math.hypot(tapX - crestScreen.x, tapY - crestScreen.y);
+          if (state === 'assembled' && distToCrest <= crestScreen.r) {
+            if (typeof callbacks.onCrestTap === 'function') {
+              callbacks.onCrestTap();
+            }
+          } else {
+            spawnFireworkAtScreen(e.clientX, e.clientY);
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerup', onPointerEnd);
+      canvas.addEventListener('pointercancel', onPointerEnd);
+
+      canvas.addEventListener('wheel', function (e) {
+        if (!interactionEnabled) return;
+        e.preventDefault();
+        targetCamDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetCamDist + e.deltaY * 0.006));
+      }, { passive: false });
+    }
+
+    function init(elCanvas, opts) {
+      canvas = elCanvas;
+      ctx = canvas.getContext('2d');
+      callbacks = opts || {};
+      initSprites();
+      buildLanternParticles();
+      buildEmbers();
+      resize();
+      bindInput();
+      window.addEventListener('resize', resize);
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    }
+
+    function assemble() {
+      state = 'assembling';
+      assembleStartMs = performance.now();
+      velY = 0.014;
+    }
+
+    function resetToScattered() {
+      state = 'scattered';
+      igniteFlash = 0;
+      fireworks = [];
+      rotY = 0;
+      rotX = 0.08;
+      velY = 0.0042;
+      velX = 0;
+      targetCamDist = 9.2;
+    }
+
+    function setInteractionEnabled(enabled) {
+      interactionEnabled = !!enabled;
+      if (!interactionEnabled) {
+        isDragging = false;
+        pointers = {};
+        pointerCount = 0;
+      }
+    }
+
+    global.LanternScene = {
+      init: init,
+      assemble: assemble,
+      resetToScattered: resetToScattered,
+      setInteractionEnabled: setInteractionEnabled
+    };
+  })(window);
+
+  /* =========================================================================
+     Module 4: Main App Controller & Hidden ?make=1 Creator Studio
+     ========================================================================= */
+  (function () {
+    'use strict';
+
+    var STORAGE_KEY_FROM = 'spring2027_card_maker_from';
+    var STORAGE_KEY_DATE = 'spring2027_card_maker_date';
+
+    var currentCard = window.CardCodec.decodeFromLocation();
+    var makerMode = window.CardCodec.isMakerMode();
+    var hasOpenedCardOnce = false;
+    var hasInteractedEnvelope = false;
+    var typingTimer = null;
+    var isTyping = false;
+    var toastTimer = null;
+
+    var elCanvas = document.getElementById('lantern-canvas');
+    var elEnvelopeStage = document.getElementById('envelope-stage');
+    var elEnvelopeRecipient = document.getElementById('envelope-recipient');
+    var elOpenEnvelopeBtn = document.getElementById('open-envelope-btn');
+
+    var elHudTop = document.getElementById('lantern-hud-top');
+    var elHudBottom = document.getElementById('lantern-hud-bottom');
+    var elHudCrestTo = document.getElementById('hud-crest-to');
+    var elCrestTip = document.getElementById('crest-tip');
+    var elOpenCardBtn = document.getElementById('open-card-btn');
+    var elAudioBtn = document.getElementById('audio-toggle-btn');
+    var elAudioIconOn = document.getElementById('audio-icon-on');
+    var elAudioIconOff = document.getElementById('audio-icon-off');
+
+    var elCardModal = document.getElementById('card-modal');
+    var elCardBackdrop = document.getElementById('card-backdrop');
+    var elCardBodyTap = document.getElementById('card-body-tap');
+    var elCardRecipient = document.getElementById('card-recipient');
+    var elCardMessage = document.getElementById('card-message');
+    var elCardTypingHint = document.getElementById('card-typing-hint');
+    var elCardSender = document.getElementById('card-sender');
+    var elCardDate = document.getElementById('card-date');
+    var elCloseCardBtn = document.getElementById('close-card-btn');
+    var elToast = document.getElementById('toast');
+
+    function showToast(msg, durationMs) {
+      if (!elToast) return;
+      elToast.textContent = msg;
+      elToast.classList.remove('is-hidden');
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () {
+        elToast.classList.add('is-hidden');
+      }, durationMs || 2200);
+    }
+
+    function applyCardContent(card) {
+      currentCard = window.CardCodec.sanitizeCard(card);
+      elEnvelopeRecipient.textContent = currentCard.t;
+      elHudCrestTo.textContent = 'To · ' + currentCard.t;
+      elCardRecipient.textContent = currentCard.t;
+      elCardSender.textContent = currentCard.f;
+      elCardDate.textContent = currentCard.d;
+      document.title = '2027 丁未新春 · 送给 ' + currentCard.t;
+    }
+
+    function updateAudioButtonUI(muted) {
+      if (muted) {
+        elAudioIconOn.classList.add('is-hidden');
+        elAudioIconOff.classList.remove('is-hidden');
+        elAudioBtn.setAttribute('aria-label', '取消静音');
+      } else {
+        elAudioIconOn.classList.remove('is-hidden');
+        elAudioIconOff.classList.add('is-hidden');
+        elAudioBtn.setAttribute('aria-label', '静音背景音乐');
+      }
+    }
+
+    function stopTypewriter() {
+      if (typingTimer) {
+        window.clearTimeout(typingTimer);
+        typingTimer = null;
+      }
+      isTyping = false;
+      elCardMessage.classList.remove('is-typing');
+      elCardTypingHint.classList.add('is-hidden');
+    }
+
+    function completeTypewriter() {
+      stopTypewriter();
+      elCardMessage.textContent = currentCard.m;
+    }
+
+    function startTypewriter(text) {
+      stopTypewriter();
+      elCardMessage.textContent = '';
+      elCardMessage.classList.add('is-typing');
+      elCardTypingHint.classList.remove('is-hidden');
+      isTyping = true;
+
+      var chars = Array.from(text);
+      var idx = 0;
+
+      function step() {
+        if (!isTyping) return;
+        if (idx >= chars.length) {
+          stopTypewriter();
+          return;
+        }
+        var ch = chars[idx++];
+        elCardMessage.textContent += ch;
+        var delay = 52;
+        if (ch === '\n') delay = 220;
+        else if (ch === '，' || ch === '、' || ch === '；') delay = 150;
+        else if (ch === '。' || ch === '！' || ch === '？' || ch === '～') delay = 240;
+        typingTimer = window.setTimeout(step, delay);
+      }
+
+      typingTimer = window.setTimeout(step, 280);
+    }
+
+    function openEnvelope() {
+      if (hasInteractedEnvelope) return;
+      hasInteractedEnvelope = true;
+
+      window.FestiveAudio.unlock();
+      window.FestiveAudio.playEnvelopeOpen();
+      window.FestiveAudio.startBGM(currentCard.s);
+      updateAudioButtonUI(window.FestiveAudio.isMuted());
+
+      elEnvelopeStage.classList.add('is-opening');
+      window.setTimeout(function () {
+        elEnvelopeStage.classList.add('is-hidden');
+      }, 920);
+
+      elHudTop.classList.remove('is-hidden');
+      elHudBottom.classList.remove('is-hidden');
+      window.requestAnimationFrame(function () {
+        elHudTop.classList.add('is-visible');
+        elHudBottom.classList.add('is-visible');
+      });
+
+      window.LanternScene.assemble();
+      window.LanternScene.setInteractionEnabled(true);
+    }
+
+    function openCardModal() {
+      if (elCardModal.classList.contains('is-open')) return;
+      window.FestiveAudio.playCardOpen();
+      window.LanternScene.setInteractionEnabled(false);
+
+      elCrestTip.classList.remove('is-visible');
+      elCrestTip.classList.add('is-hidden');
+
+      elCardModal.classList.remove('is-hidden');
+      window.requestAnimationFrame(function () {
+        elCardModal.classList.add('is-open');
+      });
+
+      if (!hasOpenedCardOnce) {
+        hasOpenedCardOnce = true;
+        startTypewriter(currentCard.m);
+      } else {
+        completeTypewriter();
+      }
+    }
+
+    function closeCardModal() {
+      if (isTyping) {
+        completeTypewriter();
+      }
+      elCardModal.classList.remove('is-open');
+      window.setTimeout(function () {
+        elCardModal.classList.add('is-hidden');
+        if (hasInteractedEnvelope) {
+          window.LanternScene.setInteractionEnabled(true);
+        }
+      }, 360);
+    }
+
+    function replayFullExperience(newCardData) {
+      stopTypewriter();
+      hasOpenedCardOnce = false;
+      hasInteractedEnvelope = false;
+      applyCardContent(newCardData);
+      window.FestiveAudio.setSong(currentCard.s);
+
+      elCardModal.classList.remove('is-open');
+      elCardModal.classList.add('is-hidden');
+      elHudTop.classList.remove('is-visible');
+      elHudBottom.classList.remove('is-visible');
+      elHudTop.classList.add('is-hidden');
+      elHudBottom.classList.add('is-hidden');
+      elCrestTip.classList.remove('is-visible');
+      elCrestTip.classList.add('is-hidden');
+
+      window.LanternScene.setInteractionEnabled(false);
+      window.LanternScene.resetToScattered();
+
+      elEnvelopeStage.classList.remove('is-hidden', 'is-opening');
+    }
+
+    function initEvents() {
+      elOpenEnvelopeBtn.addEventListener('click', openEnvelope);
+      var elEnvelopeHint = document.querySelector('.envelope-hint');
+      if (elEnvelopeHint) {
+        elEnvelopeHint.addEventListener('click', openEnvelope);
+      }
+      elOpenCardBtn.addEventListener('click', openCardModal);
+      elCloseCardBtn.addEventListener('click', closeCardModal);
+      elCardBackdrop.addEventListener('click', closeCardModal);
+
+      elCardBodyTap.addEventListener('click', function () {
+        if (isTyping) completeTypewriter();
+      });
+
+      elAudioBtn.addEventListener('click', function () {
+        var muted = window.FestiveAudio.toggleMute();
+        updateAudioButtonUI(muted);
+      });
+    }
+
+    function initScene() {
+      window.LanternScene.init(elCanvas, {
+        onAssembled: function () {
+          window.FestiveAudio.playLanternIgnite();
+          if (!hasOpenedCardOnce && !elCardModal.classList.contains('is-open')) {
+            elCrestTip.classList.remove('is-hidden');
+            window.requestAnimationFrame(function () {
+              elCrestTip.classList.add('is-visible');
+            });
+          }
+        },
+        onCrestTap: function () {
+          openCardModal();
+        },
+        onFirework: function () {
+          window.FestiveAudio.playFirework();
+        }
+      });
+    }
+
+    // Hidden Creator Studio (?make=1 or #make only)
+    function mountMakerStudio() {
+      var savedFrom = '';
+      var savedDate = '';
+      try {
+        savedFrom = window.localStorage.getItem(STORAGE_KEY_FROM) || '';
+        savedDate = window.localStorage.getItem(STORAGE_KEY_DATE) || '';
+      } catch (err) {}
+
+      var initialTo = currentCard.t === window.CardCodec.DEFAULT_CARD.t ? '' : currentCard.t;
+      var initialFrom = savedFrom || currentCard.f;
+      var initialDate = savedDate || currentCard.d;
+      var selectedSong = currentCard.s;
+
+      var toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'maker-toggle-pill';
+      toggleBtn.textContent = '收起制作台';
+
+      var drawer = document.createElement('aside');
+      drawer.className = 'maker-drawer';
+      drawer.setAttribute('aria-label', '2027 丁未新春贺卡制作台');
+
+      var activeCategory = 'friend';
+      var categoryTabsHtml = (window.CardCodec.TEMPLATE_CATEGORIES || []).map(function (cat) {
+        var cls = cat.id === activeCategory ? 'maker-cat-tab is-active' : 'maker-cat-tab';
+        return '<button type="button" class="' + cls + '" data-cat="' + cat.id + '">' + cat.name + '</button>';
+      }).join('');
+
+      var songButtonsHtml = window.CardCodec.SONGS.map(function (song) {
+        var activeClass = song.id === selectedSong ? ' is-active' : '';
+        return '<button type="button" class="maker-song-btn' + activeClass + '" data-song="' + song.id + '">' +
+          '♪ ' + song.shortLabel + '<br><span style="opacity:0.74;font-size:10px">' + song.label + '</span></button>';
+      }).join('');
+
+      drawer.innerHTML = [
+        '<h3 class="maker-title">❖ 2027 丁未新春贺卡制作台</h3>',
+        '<p class="maker-subtitle">仅在你打开 ?make=1 或 #make 时可见。好友点开生成的专属链接只看到纯粹的私人宫灯贺卡。</p>',
+        '<div class="maker-field">',
+        '  <label class="maker-label" for="mk-to">To · 收件人称呼</label>',
+        '  <input id="mk-to" class="maker-input" type="text" placeholder="例如：林夏 / 爸妈 / 王老师" />',
+        '</div>',
+        '<div class="maker-field">',
+        '  <label class="maker-label">2027 丁未新春祝福模板（选对象分类，点击后可自由修改）</label>',
+        '  <div class="maker-cat-tabs">' + categoryTabsHtml + '</div>',
+        '  <div id="mk-tpl-chips" class="maker-chips"></div>',
+        '  <textarea id="mk-msg" class="maker-textarea" placeholder="写下想送出的 2027 丁未新春祝福（支持换行）"></textarea>',
+        '</div>',
+        '<div class="maker-row">',
+        '  <div class="maker-field">',
+        '    <label class="maker-label" for="mk-from">From · 你的署名</label>',
+        '    <input id="mk-from" class="maker-input" type="text" placeholder="例如：郭思语" />',
+        '  </div>',
+        '  <div class="maker-field">',
+        '    <label class="maker-label" for="mk-date">日期</label>',
+        '    <input id="mk-date" class="maker-input" type="text" placeholder="2027 · 丁未新春" />',
+        '  </div>',
+        '</div>',
+        '<div class="maker-field">',
+        '  <label class="maker-label">五声古筝旋律（点击可试听切换）</label>',
+        '  <div class="maker-song-group">' + songButtonsHtml + '</div>',
+        '</div>',
+        '<div class="maker-field">',
+        '  <label class="maker-label" for="mk-base">贺卡页面地址（自动识别，也可手动填部署网址）</label>',
+        '  <input id="mk-base" class="maker-input" type="text" placeholder="自动识别当前页面路径" />',
+        '</div>',
+        '<div class="maker-actions">',
+        '  <button id="mk-copy" type="button" class="maker-btn-primary">生成并复制暖心话术 + 短链</button>',
+        '  <button id="mk-preview" type="button" class="maker-btn-secondary">实时预览完整三步流程</button>',
+        '</div>',
+        '<div id="mk-output-wrap" class="maker-output-wrap is-hidden">',
+        '  <input id="mk-output" class="maker-output-input" type="text" readonly />',
+        '  <button id="mk-copy-now" type="button" class="maker-copy-now-btn">复制话术</button>',
+        '</div>'
+      ].join('');
+
+      document.getElementById('app').appendChild(toggleBtn);
+      document.getElementById('app').appendChild(drawer);
+
+      var inTo = drawer.querySelector('#mk-to');
+      var inMsg = drawer.querySelector('#mk-msg');
+      var inFrom = drawer.querySelector('#mk-from');
+      var inDate = drawer.querySelector('#mk-date');
+      var inBase = drawer.querySelector('#mk-base');
+      var outWrap = drawer.querySelector('#mk-output-wrap');
+      var outBox = drawer.querySelector('#mk-output');
+      var btnCopyNow = drawer.querySelector('#mk-copy-now');
+      var btnCopy = drawer.querySelector('#mk-copy');
+      var btnPreview = drawer.querySelector('#mk-preview');
+      var lastGeneratedUrl = '';
+
+      inTo.value = initialTo;
+      inMsg.value = currentCard.m;
+      inFrom.value = initialFrom;
+      inDate.value = initialDate;
+      inBase.value = window.CardCodec.getDefaultBaseUrl();
+
+      function readFormCard() {
+        return {
+          t: inTo.value.trim() || window.CardCodec.DEFAULT_CARD.t,
+          m: inMsg.value.trim() || window.CardCodec.DEFAULT_CARD.m,
+          f: inFrom.value.trim() || window.CardCodec.DEFAULT_CARD.f,
+          d: inDate.value.trim() || window.CardCodec.DEFAULT_CARD.d,
+          s: selectedSong
+        };
+      }
+
+      function persistDefaults() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY_FROM, inFrom.value.trim());
+          window.localStorage.setItem(STORAGE_KEY_DATE, inDate.value.trim());
+        } catch (err) {}
+      }
+
+      function syncLiveText() {
+        applyCardContent(readFormCard());
+      }
+
+      inTo.addEventListener('input', syncLiveText);
+      inMsg.addEventListener('input', syncLiveText);
+      inFrom.addEventListener('input', function () {
+        persistDefaults();
+        syncLiveText();
+      });
+      inDate.addEventListener('input', function () {
+        persistDefaults();
+        syncLiveText();
+      });
+
+      var chipsContainer = drawer.querySelector('#mk-tpl-chips');
+      var activeTemplateId = '';
+
+      function renderCategoryChips(catId) {
+        activeCategory = catId;
+        drawer.querySelectorAll('.maker-cat-tab').forEach(function (tab) {
+          tab.classList.toggle('is-active', tab.getAttribute('data-cat') === catId);
+        });
+        var list = window.CardCodec.TEMPLATES.filter(function (t) {
+          return t.category === catId;
+        });
+        chipsContainer.innerHTML = list.map(function (tpl) {
+          var cls = tpl.id === activeTemplateId ? 'maker-chip is-active' : 'maker-chip';
+          return '<button type="button" class="' + cls + '" data-tpl="' + tpl.id + '">' + tpl.name + '</button>';
+        }).join('');
+
+        chipsContainer.querySelectorAll('.maker-chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            var id = chip.getAttribute('data-tpl');
+            var found = window.CardCodec.TEMPLATES.find(function (t) { return t.id === id; });
+            if (!found) return;
+            activeTemplateId = id;
+            chipsContainer.querySelectorAll('.maker-chip').forEach(function (c) { c.classList.remove('is-active'); });
+            chip.classList.add('is-active');
+            inMsg.value = found.message;
+            syncLiveText();
+          });
+        });
+      }
+
+      drawer.querySelectorAll('.maker-cat-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          renderCategoryChips(tab.getAttribute('data-cat'));
+        });
+      });
+
+      renderCategoryChips(activeCategory);
+
+      drawer.querySelectorAll('.maker-song-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedSong = Number(btn.getAttribute('data-song')) === 1 ? 1 : 0;
+          drawer.querySelectorAll('.maker-song-btn').forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          syncLiveText();
+          window.FestiveAudio.unlock();
+          window.FestiveAudio.startBGM(selectedSong);
+          updateAudioButtonUI(window.FestiveAudio.isMuted());
+        });
+      });
+
+      var isOpen = true;
+      function setDrawerOpen(nextOpen) {
+        isOpen = nextOpen;
+        drawer.classList.toggle('is-hidden', !isOpen);
+        toggleBtn.textContent = isOpen ? '收起制作台' : '制作贺卡 · Studio';
+      }
+
+      toggleBtn.addEventListener('click', function () {
+        setDrawerOpen(!isOpen);
+      });
+
+      function syncCopyText(text) {
+        // Synchronous fallback for Safari / iOS / WeChat inside a direct tap handler
+        try {
+          outBox.value = text;
+          outBox.focus();
+          outBox.select();
+          outBox.setSelectionRange(0, text.length);
+          if (document.execCommand('copy')) return true;
+        } catch (err) {}
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err2) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function safariSafeCopy(text, toastMsg) {
+        var successMsg = toastMsg || '已生成并复制新春专属链接 ✓';
+        // 1. Preserve Safari / iOS user gesture via ClipboardItem with Promise<Blob>
+        if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof window.ClipboardItem === 'function') {
+          try {
+            var item = new window.ClipboardItem({
+              'text/plain': Promise.resolve(new Blob([text], { type: 'text/plain' }))
+            });
+            navigator.clipboard.write([item]).then(function () {
+              showToast(successMsg);
+            }).catch(function () {
+              if (syncCopyText(text)) {
+                showToast(successMsg);
+              } else {
+                showToast('链接已生成，请点右侧「一键复制」');
+              }
+            });
+            return;
+          } catch (err) {}
+        }
+        // 2. Standard async clipboard writeText
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg);
+          }).catch(function () {
+            if (syncCopyText(text)) {
+              showToast(successMsg);
+            } else {
+              showToast('链接已生成，请点右侧「一键复制」');
+            }
+          });
+          return;
+        }
+        // 3. Synchronous execCommand fallback
+        if (syncCopyText(text)) {
+          showToast(successMsg);
+        } else {
+          showToast('链接已生成，请点选上方链接全选复制');
+        }
+      }
+
+      function buildWarmShareText(cardData, urlStr) {
+        var prefix = cardData.t && cardData.t !== window.CardCodec.DEFAULT_CARD.t
+          ? cardData.t + '，2027 新春快乐呀 🏮 '
+          : '2027 新春快乐呀 🏮 ';
+        return prefix + '我给你点亮了一盏 3D 宫廷红灯笼和新春贺卡，点开拆福看看~ ' + urlStr;
+      }
+
+      btnCopyNow.addEventListener('click', function () {
+        if (!lastGeneratedUrl) return;
+        if (syncCopyText(lastGeneratedUrl)) {
+          showToast('已复制暖心话术 + 短链 ✓ 直接发微信即可');
+        } else {
+          safariSafeCopy(lastGeneratedUrl, '已复制暖心话术 + 短链 ✓ 直接发微信即可');
+        }
+      });
+
+      outBox.addEventListener('click', function () {
+        outBox.select();
+        try { outBox.setSelectionRange(0, outBox.value.length); } catch (err) {}
+      });
+
+      btnCopy.addEventListener('click', function () {
+        persistDefaults();
+        var data = readFormCard();
+        syncLiveText();
+
+        btnCopy.disabled = true;
+        btnCopy.textContent = '正在生成专属短链...';
+
+        var canUseShortApi = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        var resolveSharePromise = (canUseShortApi
+          ? fetch('/api/cards', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                t: data.t, m: data.m, f: data.f, d: data.d, s: data.s, theme: 'spring'
+              })
+            }).then(function (res) {
+              if (!res.ok) throw new Error('API error');
+              return res.json();
+            }).then(function (json) {
+              if (!json || !json.id) throw new Error('missing id');
+              var base = (inBase.value && inBase.value.trim()) || window.CardCodec.getDefaultBaseUrl();
+              var originClean = base.replace(/\/+$/, '');
+              try { originClean = new URL(base).origin; } catch (err) {}
+              return buildWarmShareText(data, originClean + '/c/' + json.id);
+            })
+          : Promise.reject(new Error('local'))
+        ).catch(function () {
+          return buildWarmShareText(data, window.CardCodec.buildShareUrl(inBase.value, data));
+        });
+
+        var copied = false;
+        if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof window.ClipboardItem === 'function') {
+          try {
+            var item = new window.ClipboardItem({
+              'text/plain': resolveSharePromise.then(function (txt) { return new Blob([txt], { type: 'text/plain' }); })
+            });
+            navigator.clipboard.write([item]).then(function () {
+              copied = true;
+              showToast('已复制暖心话术 + 短链 ✓ 直接发微信即可');
+            }).catch(function () {});
+          } catch (err) {}
+        }
+
+        resolveSharePromise.then(function (shareText) {
+          lastGeneratedUrl = shareText;
+          outBox.value = shareText;
+          outWrap.classList.remove('is-hidden');
+          if (!copied) {
+            safariSafeCopy(shareText, '已复制暖心话术 + 短链 ✓ 直接发微信即可');
+          }
+        }).finally(function () {
+          btnCopy.disabled = false;
+          btnCopy.textContent = '生成并复制暖心话术 + 短链';
+        });
+      });
+
+      btnPreview.addEventListener('click', function () {
+        persistDefaults();
+        var data = readFormCard();
+        setDrawerOpen(false);
+        replayFullExperience(data);
+      });
+
+      syncLiveText();
+    }
+
+    function boot() {
+      applyCardContent(currentCard);
+      initEvents();
+      initScene();
+      if (makerMode) {
+        mountMakerStudio();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#040911">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>Merry Christmas · 郭思语送你一棵 3D 圣诞树</title>
+  <meta name="description" content="郭思语为你点亮了一棵 3D 粒子圣诞树，轻触火漆印章，查收你的专属圣诞祝福。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Merry Christmas · 郭思语送你一棵 3D 圣诞树">
+  <meta property="og:description" content="为你点亮一棵 3D 粒子圣诞树，轻触火漆印章拆阅专属圣诞祝福 🎄">
+  <meta property="og:image" content="https://sy999-tech.github.io/3d-holiday-cards/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Merry Christmas · 郭思语送你一棵 3D 圣诞树">
+  <meta name="twitter:description" content="为你点亮一棵 3D 粒子圣诞树，轻触火漆印章拆阅专属圣诞祝福 🎄">
+  <meta name="twitter:image" content="https://sy999-tech.github.io/3d-holiday-cards/og-cover.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div style="position:fixed;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;" aria-hidden="true">
+    <img src="./share-icon.png" alt="Merry Christmas 3D 粒子圣诞树" width="600" height="600">
+  </div>
+  <div id="app" class="app-shell">
+    <!-- Fullscreen 3D Particle WebGL Canvas -->
+    <canvas id="tree-canvas" aria-label="3D 粒子圣诞树"></canvas>
+    <div class="sky-vignette" aria-hidden="true"></div>
+
+    <!-- Stage 1: Personalized Wax-Seal Envelope Overlay -->
+    <section id="envelope-stage" class="envelope-stage" aria-label="圣诞信封开场">
+      <div class="envelope-card">
+        <span class="corner-mark corner-tl" aria-hidden="true"></span>
+        <span class="corner-mark corner-tr" aria-hidden="true"></span>
+        <span class="corner-mark corner-bl" aria-hidden="true"></span>
+        <span class="corner-mark corner-br" aria-hidden="true"></span>
+
+        <p class="envelope-eyebrow">SEASON'S GREETINGS · 2026</p>
+        <h1 class="envelope-title gold-foil-text">Merry Christmas</h1>
+        <div class="envelope-divider" aria-hidden="true">
+          <span class="divider-line"></span>
+          <span class="divider-star">✦</span>
+          <span class="divider-line"></span>
+        </div>
+
+        <p class="envelope-to">
+          <span class="envelope-to-label">To ·</span>
+          <span id="envelope-recipient" class="envelope-to-name">亲爱的朋友</span>
+        </p>
+
+        <div class="seal-wrap">
+          <span class="seal-pulse-ring" aria-hidden="true"></span>
+          <button id="open-envelope-btn" class="wax-seal-btn" type="button" aria-label="轻触火漆印章开启圣诞贺卡">
+            <svg class="wax-seal-svg" viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+              <defs>
+                <radialGradient id="waxOuterGrad" cx="34%" cy="28%" r="72%">
+                  <stop offset="0%" stop-color="#c93645" />
+                  <stop offset="48%" stop-color="#8f1826" />
+                  <stop offset="85%" stop-color="#5e0d18" />
+                  <stop offset="100%" stop-color="#3e070e" />
+                </radialGradient>
+                <radialGradient id="waxInnerGrad" cx="38%" cy="32%" r="65%">
+                  <stop offset="0%" stop-color="#a82231" />
+                  <stop offset="72%" stop-color="#6e111d" />
+                  <stop offset="100%" stop-color="#4e0912" />
+                </radialGradient>
+                <linearGradient id="goldStampGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff0c2" />
+                  <stop offset="50%" stop-color="#dfb458" />
+                  <stop offset="100%" stop-color="#a97824" />
+                </linearGradient>
+                <filter id="waxShadow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="0.55" />
+                </filter>
+              </defs>
+              <g filter="url(#waxShadow)">
+                <path d="M60 6 C72 4, 83 11, 93 17 C104 24, 113 36, 113 50 C113 61, 117 72, 111 83 C105 94, 94 103, 83 109 C72 114, 60 116, 48 112 C37 109, 25 104, 17 95 C9 86, 6 73, 7 60 C7 47, 10 34, 18 24 C26 14, 38 10, 49 7 C53 6, 56 6, 60 6 Z" fill="url(#waxOuterGrad)" />
+                <circle cx="60" cy="60" r="41" fill="url(#waxInnerGrad)" stroke="url(#goldStampGrad)" stroke-width="1.6" stroke-opacity="0.88" />
+                <circle cx="60" cy="60" r="35" fill="none" stroke="url(#goldStampGrad)" stroke-width="0.9" stroke-dasharray="2 3" stroke-opacity="0.7" />
+                <!-- Embossed 8-point Christmas Star -->
+                <path d="M60 31 L65 51 L85 45 L71 60 L85 75 L65 69 L60 89 L55 69 L35 75 L49 60 L35 45 L55 51 Z" fill="url(#goldStampGrad)" fill-opacity="0.94" />
+                <circle cx="60" cy="60" r="4.8" fill="#6e111d" stroke="#f7dfa0" stroke-width="1.1" />
+              </g>
+            </svg>
+          </button>
+        </div>
+
+        <p class="envelope-hint">轻触火漆印章 · 开启星光</p>
+        <p class="envelope-sound-tip">建议开启声音，聆听八音盒圣诞旋律</p>
+      </div>
+    </section>
+
+    <!-- Stage 2: Tree Experience HUD -->
+    <header id="tree-hud-top" class="hud-top is-hidden">
+      <div class="hud-crest" aria-hidden="true">
+        <span class="hud-crest-title gold-foil-text">Merry Christmas</span>
+        <span id="hud-crest-to" class="hud-crest-sub">For You</span>
+      </div>
+
+      <button id="audio-toggle-btn" class="icon-circle-btn" type="button" aria-label="切换背景音乐静音">
+        <svg id="audio-icon-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="audio-icon-off" class="is-hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </header>
+
+    <div id="star-tip" class="star-tip is-hidden" aria-hidden="true">
+      <span>✦ 轻触树顶星或下方信笺拆阅贺卡</span>
+    </div>
+
+    <footer id="tree-hud-bottom" class="hud-bottom is-hidden">
+      <button id="open-card-btn" class="card-pill-btn" type="button">
+        <span class="pill-icon" aria-hidden="true">✉</span>
+        <span>展读圣诞贺卡</span>
+      </button>
+      <p class="interaction-hint">滑动旋转 · 轻触夜空绽放星尘</p>
+    </footer>
+
+    <!-- Stage 3: Frosted-Glass Greeting Card Modal -->
+    <section id="card-modal" class="card-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="card-title-heading">
+      <div class="card-backdrop" id="card-backdrop"></div>
+      <div class="card-sheet" id="card-sheet">
+        <span class="corner-mark corner-tl" aria-hidden="true"></span>
+        <span class="corner-mark corner-tr" aria-hidden="true"></span>
+        <span class="corner-mark corner-bl" aria-hidden="true"></span>
+        <span class="corner-mark corner-br" aria-hidden="true"></span>
+
+        <div class="card-header">
+          <h2 id="card-title-heading" class="card-heading gold-foil-text">Merry Christmas</h2>
+          <div class="card-divider" aria-hidden="true">
+            <span class="divider-line"></span>
+            <span class="divider-star">✦</span>
+            <span class="divider-line"></span>
+          </div>
+        </div>
+
+        <div class="card-body-scroll" id="card-body-tap">
+          <p class="card-salutation">To <span id="card-recipient">亲爱的朋友</span>：</p>
+          <div id="card-message" class="card-message"></div>
+          <p id="card-typing-hint" class="card-typing-hint is-hidden">轻触信笺可立即显示全文</p>
+        </div>
+
+        <div class="card-footer">
+          <div class="card-signoff">
+            <p class="card-from">From <span id="card-sender">你的朋友</span></p>
+            <p id="card-date" class="card-date">2026 · 圣诞快乐</p>
+          </div>
+          <svg class="mini-seal-svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <defs>
+              <radialGradient id="miniWaxGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#c43342" />
+                <stop offset="65%" stop-color="#7c1421" />
+                <stop offset="100%" stop-color="#480910" />
+              </radialGradient>
+            </defs>
+            <path d="M32 4 C40 3, 47 7, 52 12 C58 18, 61 26, 60 35 C59 44, 54 52, 46 57 C38 61, 26 62, 18 56 C10 51, 5 43, 5 33 C5 23, 9 14, 17 9 C22 5, 27 4, 32 4 Z" fill="url(#miniWaxGrad)" />
+            <circle cx="32" cy="32" r="20" fill="none" stroke="#e9c46a" stroke-width="1" stroke-opacity="0.82" />
+            <path d="M32 17 L35 27 L45 24 L38 32 L45 40 L35 37 L32 47 L29 37 L19 40 L26 32 L19 24 L29 27 Z" fill="#f0cf80" fill-opacity="0.92" />
+          </svg>
+        </div>
+
+        <button id="close-card-btn" class="card-close-btn" type="button">收起信笺 · 继续赏树</button>
+      </div>
+    </section>
+
+    <!-- Hidden toast notification -->
+    <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script defer src="./vendor/three.min.js"></script>
+  <script defer src="./card-codec.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./scene.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
